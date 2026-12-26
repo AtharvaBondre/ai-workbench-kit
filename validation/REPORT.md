@@ -1,4 +1,30 @@
-# Release verification — 0.2.0
+# Release verification — 0.3.0 (unreleased) and 0.2.0
+
+## 0.3.0 — scripts on Windows
+
+Date: 26 December 2026. No test was run on a local computer for this revision; the evidence is the public CI. Only the guide and the release manifest were regenerated locally.
+
+### Passed
+
+[CI run 51889904479](https://github.com/AtharvaBondre/ai-workbench-kit/actions/runs/51889904479) on [pull request 1](https://github.com/AtharvaBondre/ai-workbench-kit/pull/1): both Windows jobs and both Ubuntu jobs passed, with Python 3.11 and 3.13. Use the pull request's checks for the macOS jobs and for later commits.
+
+- **64 automated tests on Windows, none skipped.** On Ubuntu and macOS the four tests that need a real Windows command interpreter are skipped.
+- On a real Windows machine: a stand-in `claude.cmd` batch launcher is started through `launch --execute` and receives the expected arguments and a child-only key; a stand-in `az.cmd` returns its identity reply as JSON; a directory junction is recognised, excluded from a folder inventory and refused as a source; the command-line entry point, `init`, `snapshot`, `compare` and `handoff` run end to end.
+- Simulated on every system: batch launchers are refused values with spaces or special characters; a real program receives values unchanged; a missing program is named; settings are looked up under `%USERPROFILE%` and `Program Files`; the wizard's next-step hint uses Windows wording.
+- On every system: a profile saved with a byte-order mark is accepted, usage logs are read as UTF-8, and written files have identical bytes.
+- The release checks (links, private-data patterns, guide freshness, manifest hashes) give the same result on Windows as elsewhere.
+- Official setup, settings, managed-settings and authentication pages were read on 26 December 2026 for the Windows install options, requirements and file locations quoted in the Windows guide.
+- The Windows page of the offline visual guide was opened in a browser: its three tables, ten command blocks and links render, with no sideways scrolling at a narrow width.
+
+### Not verified on Windows
+
+No real Claude CLI was started. No real account, AWS or Azure login was used. The hidden key prompt was not typed into on Windows; CI has no interactive console. Nobody has yet followed the Windows guide from start to finish on a real Windows computer. Saved-key lookup from Windows Credential Manager is not implemented.
+
+### Found while checking sources, not changed
+
+The official CLI reference read on 26 December 2026 describes `claude auth status` as printing JSON by default. It does not list a `--json` flag, nor the `loggedIn`, `email` and `orgId` fields that this kit's subscription check reads. The check was not re-tested against a current client for this revision. It stops rather than guesses when the reply differs, so a subscription profile may refuse to launch on a newer client until this is reviewed.
+
+## 0.2.0
 
 Date: 24 November 2026. Local host: macOS. The public repository also defines an Ubuntu/macOS CI matrix for Python 3.11 and 3.13; use its run results as the platform evidence. Tests use Python standard library and synthetic temporary files only.
 
@@ -28,6 +54,6 @@ python3 scripts/release_check.py
 
 No real provider credentials were used. No billable model test, live sign-in, Desktop setting change, application-store mutation, real session import or account migration was performed for this release. This is a tested local helper and guidance kit, not a certification that all providers work in a particular account or Desktop build.
 
-Desktop third-party support, actual CLI auth schema, model entitlement, effective managed policy, billing and session continuity require verification on the recipient's installation. The synthetic suite also passed on Ubuntu CI; Windows has the manual guide path. The usage adapters are partial diagnostics, not billing reconciliation or complete prompt/subagent accounting.
+Desktop third-party support, actual CLI auth schema, model entitlement, effective managed policy, billing and session continuity require verification on the recipient's installation. The synthetic suite also passed on Ubuntu CI; for 0.2.0, Windows had the manual guide path only. The usage adapters are partial diagnostics, not billing reconciliation or complete prompt/subagent accounting.
 
 The pattern scan is a useful release check, not a mathematical proof that arbitrary future edits contain no secrets. Keep real profiles and reports outside the release directory.
