@@ -1,4 +1,15 @@
-# Release verification — 0.3.0 and 0.2.0
+# Release verification — 0.3.1 (unreleased), 0.3.0 and 0.2.0
+
+## 0.3.1 — subscription sign-in check
+
+Date: 26 December 2026. This resolves the uncertainty recorded under 0.3.0 below.
+
+- The program code of two installed clients, Claude Code 2.1.325 and 2.1.121, was read. Both print `loggedIn`, `authMethod` and `apiProvider`, and add `email` and `orgId` for a `claude.ai` sign-in. The help of both lists `--json`.
+- Both clients exit with code 1 when signed out and still print JSON. The new signed-out message was confirmed against both on macOS.
+- In 2.1.121, a Console API key saved by `/login` is reported as `authMethod: "claude.ai"` with an `apiKeySource`. The check now refuses it.
+- Synthetic tests in `tests/test_subscription.py` cover each accepted and refused reply. Use the CI results for the commit as the evidence that they pass.
+
+**Not verified:** no signed-in account was used, so the accepted path rests on the program code and synthetic replies. No Windows or Linux client was inspected.
 
 ## 0.3.0 — scripts on Windows
 

@@ -7,7 +7,9 @@
 | Old sessions seem missing | Code vs Chat, local vs cloud, account namespace, archives, collapsed groups, Show more, search | Stop and inspect original records and mappings; do not reset or create replacements blindly |
 | Wrong project/random directory heading | Exact stored worktree path | Locate original directory and uncommitted work; do not silently point elsewhere |
 | Wrapper stops with settings conflicts | Listed key names and file scopes | Review settings precedence; preserve old provider config before an explicitly authorised change |
-| `orgId` unavailable in CLI auth status | Installed CLI version and official schema | Use supported native verification; wrapper intentionally refuses to guess |
+| "The Claude CLI is not signed in" | Whether you signed in to the CLI, not only to Claude Desktop | Run `claude auth login`, choose the intended account, then retry |
+| "The Claude CLI also has an API key" | A Console key saved by an earlier sign-in | Run `claude auth logout`, then `claude auth login` with the subscription account |
+| "does not report its email and organisation ID" | Installed CLI version | Sign in again or update the CLI. The kit intentionally refuses to guess |
 | AWS `AccessDenied` | STS identity, model permission, Marketplace/account restriction | Ask authorised owner to resolve that specific restriction; no profile fishing or self-grants |
 | Bedrock `Operation not allowed` across models | Exact account/region/error and provider incident/account notices | Investigate account/service restrictions; do not blame every model ID or local cache |
 | Foundry deployment exists but requests fail | Deployment name, route, key/resource pairing, billing eligibility | Test correct endpoint with tiny authorised request; management status alone is not runtime proof |

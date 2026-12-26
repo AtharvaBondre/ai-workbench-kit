@@ -81,7 +81,7 @@ A preview does not prove authentication. It lists recognised configuration confl
 
 For an approved CLI launch add `--execute --confirm-idle`. API/Foundry profiles using `key_env` can add `--ask-key` to enter the actual key through a hidden interactive terminal prompt for that launch only. The flag does not prompt or read a key during preview and never accepts a secret as an argument. Bedrock/Foundry also require `--reviewed-provider-policy` after you have read your profile/account rules. It never changes provider account defaults. `--resume` accepts an existing verified Claude CLI session identifier. No arbitrary extra flags are forwarded. On Windows, when `claude` is a batch launcher (`claude.cmd`), the model and session values may only use letters, digits and `. _ - : / @ [ ]`.
 
-For subscription accounts, `claude auth status --json` must report `loggedIn: true`, `authMethod: "claude.ai"`, matching `email` and `orgId`. Unknown schema stops execution. Do not alter the code to force a match; consult the installed client and supported account flow.
+For subscription accounts, sign in to the CLI first with `claude auth login`; signing in to Claude Desktop is separate. `claude auth status --json` must then report `loggedIn: true`, `authMethod: "claude.ai"`, and the `email` and `orgId` in your profile. The kit also stops if the reply shows an API key (`apiKeySource`), because that can bill the Console instead of your subscription. Each case has its own message, which never repeats the account it found. An unrecognised reply stops execution. Do not alter the code to force a match; consult the installed client and supported account flow.
 
 ## Weekly local report
 
