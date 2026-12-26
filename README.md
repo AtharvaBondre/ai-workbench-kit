@@ -6,7 +6,7 @@
 
 **Set up Claude and Codex, switch Claude access routes, and keep local work organised—with a guide, ordinary scripts, or an AI assistant.**
 
-Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.3.0**, prepared on **26 December 2026**.
+Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.3.1**, prepared on **26 December 2026**.
 
 ## Choose how you want to use it
 

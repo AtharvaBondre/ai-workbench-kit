@@ -20,7 +20,7 @@ import shlex
 import subprocess
 import sys
 
-VERSION = '0.3.0'
+VERSION = '0.3.1'
 SKILL = Path(__file__).resolve().parents[1]
 IS_WINDOWS = os.name == 'nt'
 class SafeError(Exception): pass
@@ -153,7 +153,7 @@ def configure(args):
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,47}',name):raise SafeError('Use a lowercase label with letters, numbers and hyphens, up to 48 characters.')
     p={'kind':kind}
     questions={
-      'subscription': [('email','Signed-in email — from the intended Claude account'),('organization_id','Organisation ID — orgId from supported Claude auth status; not the display name')],
+      'subscription': [('email','Signed-in email — from the intended Claude account'),('organization_id','Organisation ID — the orgId value shown by: claude auth status (not the display name)')],
       'bedrock': [('aws_profile','Named AWS CLI profile — from your approved profile configuration'),('region','Approved runtime region — from the model deployment/account owner'),('account_id','Expected 12-digit AWS account ID — from your account guardrails'),('principal_arn','Expected exact principal ARN — from approved identity/guardrails')],
       'foundry': [('resource','Foundry resource name — from resource Overview; not a URL'),('subscription_id','Azure subscription ID — from the approved resource/account'),('tenant_id','Azure tenant ID — from the approved directory/account'),('azure_account','Expected Azure CLI user/account name — from approved account details')],
       'api': [],
@@ -235,19 +235,32 @@ def resolve_command(command):
         raise SafeError(command[0]+' is a batch launcher on this computer, so values passed to it may only use letters, digits and . _ - : / @ [ ]. Nothing was started.')
     return [found,*command[1:]]
 
-def run_json(args,env,cwd):
+def run_json(args,env,cwd,accept=(0,)):
+    """Run an identity command. `accept` lists exit codes whose output is still a usable reply."""
     args=resolve_command(args)
     try: result=subprocess.run(args,env=env,cwd=cwd,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=35,check=False)
     except (OSError,subprocess.TimeoutExpired): raise SafeError('Identity check unavailable or timed out; no fallback attempted.')
-    if result.returncode: raise SafeError('Identity check failed. Inspect provider login separately; no fallback attempted.')
+    if result.returncode not in accept: raise SafeError('Identity check failed. Inspect provider login separately; no fallback attempted.')
     try: return json.loads(result.stdout)
     except ValueError: raise SafeError('Identity output schema is unsupported; inspect official authentication status manually.')
 
 def check_subscription(result,p):
-    if not isinstance(result,dict) or result.get('loggedIn') is not True or result.get('authMethod')!='claude.ai':
-        raise SafeError('Subscription OAuth login not confirmed. Use the official login flow, then retry.')
-    if not isinstance(result.get('email'),str) or result['email'].casefold()!=p['email'].casefold() or result.get('orgId')!=p['organization_id']:
-        raise SafeError('Subscription account or organisation does not match, or orgId is unavailable. Do not bypass this check.')
+    """Every branch stops the launch. Messages name the problem, never the account found."""
+    if not isinstance(result,dict) or not isinstance(result.get('loggedIn'),bool):
+        raise SafeError('This Claude CLI reports its sign-in status in a form the kit does not recognise. Update the CLI, then retry. Do not bypass this check.')
+    if not result['loggedIn']:
+        raise SafeError('The Claude CLI is not signed in. Run "claude auth login", choose the intended account, then retry. Signing in to Claude Desktop does not sign in the CLI.')
+    # Older CLIs label a Console API key saved by /login as "claude.ai"; apiKeySource gives it away.
+    if result.get('apiKeySource'):
+        raise SafeError('The Claude CLI also has an API key, which can bill the Console instead of your subscription. Run "claude auth logout", then "claude auth login" with the subscription account, and retry.')
+    if result.get('authMethod')!='claude.ai' or result.get('apiProvider','firstParty')!='firstParty':
+        raise SafeError('The Claude CLI is signed in, but not with a Claude subscription. Run "claude auth login" with the subscription account, then retry.')
+    if not isinstance(result.get('email'),str) or not isinstance(result.get('orgId'),str):
+        raise SafeError('The Claude CLI is signed in but does not report its email and organisation ID, so the account cannot be confirmed. Sign in again or update the CLI, then retry. Do not bypass this check.')
+    if result['email'].casefold()!=p['email'].casefold():
+        raise SafeError('The Claude CLI is signed in with a different email from this profile. Sign in with the intended account, or correct the profile.')
+    if result['orgId'].casefold()!=p['organization_id'].casefold():
+        raise SafeError('The email matches, but the Claude CLI is using a different organisation from this profile. Sign in again and choose the intended organisation, or correct organization_id.')
 
 def verify_identity(p,env,project):
     if p['kind']=='bedrock':
@@ -257,7 +270,7 @@ def verify_identity(p,env,project):
         # Verify default too: an explicit-subscription read alone does not prove SDK identity.
         r=run_json(['az','account','show','--output','json'],env,project)
         if not isinstance(r,dict) or r.get('id')!=p['subscription_id'] or r.get('tenantId')!=p['tenant_id'] or not isinstance(r.get('user'),dict) or not isinstance(r['user'].get('name'),str) or r['user']['name'].casefold()!=p['azure_account'].casefold(): raise SafeError('Azure default account, tenant or subscription mismatch; stopped without changing it.')
-    elif p['kind']=='subscription': check_subscription(run_json(['claude','auth','status','--json'],env,project),p)
+    elif p['kind']=='subscription': check_subscription(run_json(['claude','auth','status','--json'],env,project,accept=(0,1)),p)  # exit 1 means signed out
 
 def load_key(p,source):
     if 'key_env' in p: value=source.get(p['key_env'],'')

@@ -55,7 +55,7 @@ class CommandTests(unittest.TestCase):
         for name,p in profiles.items():
             with self.subTest(profile=name):
                 args=argparse.Namespace(config=str(config),profile=name,project=str(self.project),resume='existing-session',execute=True,confirm_idle=True,reviewed_provider_policy=True)
-                def fake_identity(command,env,cwd):
+                def fake_identity(command,env,cwd,**_):
                     if command[0]=='aws': return {'Account':p['account_id'],'Arn':p['principal_arn']}
                     if command[0]=='az': return {'id':'sub','tenantId':'tenant','user':{'name':'person@example.com'}}
                     return {'loggedIn':True,'authMethod':'claude.ai','email':p['email'],'orgId':p['organization_id']}

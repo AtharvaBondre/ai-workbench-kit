@@ -9,7 +9,8 @@ The v0.2 onboarding workflows add no automatic account changes: configuration an
 | Surface | Evidence in this release | Limit |
 |---|---|---|
 | Python helpers | Synthetic unit and command-line tests on macOS | No live provider switch or real session mutation performed |
-| Claude CLI | Installed help exposes `--model`, `--resume`, auth status `--json`, settings scopes | Runtime auth schema and entitlement must be checked on user's installed version |
+| Claude CLI | Installed help exposes `--model`, `--resume`, auth status `--json`, settings scopes | Entitlement must be checked on the user's installed version |
+| Claude subscription sign-in check | On 26 December 2026, the status fields the kit reads (`loggedIn`, `authMethod`, `apiProvider`, `apiKeySource`, `email`, `orgId`) were found in the program code of Claude Code 2.1.325 and 2.1.121, and the signed-out and signed-in replies were exercised on both, on macOS | The official CLI reference documents only some of these fields, so they can change. If a field is missing, the kit stops. No Windows or Linux client was inspected |
 | Codex configuration | Official configuration and auth pages were reachable during preparation | Desktop effective state still requires UI verification |
 | Claude provider docs | Official URLs listed below; automated retrieval returned HTTP 403 during preparation | Provider examples require current documentation/installed-client validation before live use |
 | Desktop third-party controls | Guided workflow based on observed supported controls; version/edition dependent | No universal Desktop profile API, internal DB importer or silent account switch shipped |

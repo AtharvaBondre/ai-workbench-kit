@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-26
+
+### Clearer and stricter subscription check
+
+- When the Claude CLI is signed out, `launch` now says so and gives the sign-in command. Before, it reported a general identity failure.
+- A Console API key saved by an earlier sign-in is no longer accepted as a subscription. Claude Code 2.1.121 labels such a key `claude.ai`, so a subscription profile could have started a session billed to the Console.
+- A different email, a different organisation, another sign-in method and missing details each have their own message. No message repeats the account it found.
+- Corrects a 0.3.0 release note: the fields this check reads are still present in Claude Code 2.1.325, although the official CLI reference does not list all of them.
+
 ## 0.3.0 — 2026-12-26
 
 ### Windows support for the scripts
