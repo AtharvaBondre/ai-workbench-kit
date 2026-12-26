@@ -1,4 +1,4 @@
-# Release verification — 0.3.0 (unreleased) and 0.2.0
+# Release verification — 0.3.0 and 0.2.0
 
 ## 0.3.0 — scripts on Windows
 

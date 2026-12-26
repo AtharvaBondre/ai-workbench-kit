@@ -10,7 +10,7 @@
     ".gitignore": "ee73914695e7db57969f32dec2b7b454ed735de932301dcc72f6bca4474e69e2",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "AGENTS.md": "cd1e5f093b06493adfb7b1b98a0d8e7bce615ed590cf98c305ad3718e9fffeaa",
-    "CHANGELOG.md": "488beadb93a3b117f6e5b4fb1a7b5afa739b933a3471e91f5c273a4a3c7a6f51",
+    "CHANGELOG.md": "07a6c565406d39e2edc396b8cd047efbcd087d4cf4c7f9f6097f6217945b33c3",
     "CODE_OF_CONDUCT.md": "546a6822669e81eee0f595fd3b50a6c550555123360025a477c6fd350d92f173",
     "CONTRIBUTING.md": "cb79101dbb15d101ff175ecd28a32d42a6bd4398d288244edc0ea85c285a8d57",
     "LICENSE": "89f9edac41f227eee5d6c1bf2fbdfc45a90e11464c922067b5c943793f1ff2ab",
@@ -49,7 +49,7 @@
     "tests/test_release.py": "c8c8a4085aa52e0edaee981a6f91972f89e4eee073a7be8b9481dd892b8c8b69",
     "tests/test_windows.py": "8824b69efcd1184076e09e5752059eb134ea863d0bc5eff3dbecd6dea0b95c85",
     "tests/test_workbench.py": "7846841d69f72e10ec36e0076635d9a052427ad0760c3fcdd65c8663d568b102",
-    "validation/REPORT.md": "b79044b3fbe0c152e171595678cd0a96b299a58e7ca18e40300ff26164e919fb",
+    "validation/REPORT.md": "64404d6cab2befe17c5570ce9056c2b88ef2eb0b7cf6d187a0f0253122149148",
     "validation/SKILL-SCENARIOS.md": "b06fdfc79cc216640e1b7e9e93a03116663d4c3975f3b5fa972376b6d9bf7910",
     "workbench.py": "5c73dbb5b1f44a72b16deb85559c90c468c7d2e86505b1daa82e2e8766a24e3f"
   }
