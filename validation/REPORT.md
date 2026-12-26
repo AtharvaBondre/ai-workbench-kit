@@ -9,7 +9,9 @@ Date: 26 December 2026. This resolves the uncertainty recorded under 0.3.0 below
 - In 2.1.121, a Console API key saved by `/login` is reported as `authMethod: "claude.ai"` with an `apiKeySource`. The check now refuses it.
 - Synthetic tests in `tests/test_subscription.py` cover each accepted and refused reply. Use the CI results for the commit as the evidence that they pass.
 
-**Not verified:** no signed-in account was used, so the accepted path rests on the program code and synthetic replies. No Windows or Linux client was inspected.
+- With the maintainer's permission, the check was also run against one real signed-in subscription account on macOS, with both clients. The matching profile was accepted; a wrong email and a wrong organisation were each refused with their own message. No account details were printed or recorded.
+
+**Not verified:** no session was launched and no model was called. The Console-key case rests on the program code and synthetic replies. No Windows or Linux client was inspected.
 
 ## 0.3.0 — scripts on Windows
 

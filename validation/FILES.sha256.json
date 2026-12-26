@@ -17,7 +17,7 @@
     "README.md": "5d1f622228068defcba35e190aacade88ac164ca3c252179a1f2668401fdc6e0",
     "ROADMAP.md": "8122d030e948783dc999cbfb0b14a04ad3c29189cfaf46cdcdfe424c462079e7",
     "SECURITY.md": "e97787e52e23d3d43c2fd9ffffcdfeebc721a58597ea03f376f5fe1ef3048786",
-    "START-HERE.html": "7e73ef8f929bff8f7bec1f47410465c7372980892b886f1510a4f8a56cf276e1",
+    "START-HERE.html": "568f10fa326f12b9bc8a710461083f31666bb2a99186041c218e8398f3155940",
     "SUPPORT.md": "fac7f15d37723d9584790eafec3481dab3bb41f95817df35daf68703d2417ff0",
     "build_guide.py": "f19987bd03eccc4de6f1f39338d76368f3a97809c2cdad0f01b91f3b1dc16a12",
     "index.html": "8ffba69753e07f3eee2abe5d477c80760ca25af1eb2acc7509822b1f03238864",
@@ -38,7 +38,7 @@
     "skills/ai-workbench/references/providers.md": "06cc3f1b73725d42636e72b2e5bd1fedb773290950aae5db5e0f3e370cb1778f",
     "skills/ai-workbench/references/recipes.md": "a57e137800ffa10a7d91181b3e1413945a426264fc9c957b1a38e386060a526c",
     "skills/ai-workbench/references/scripts.md": "81a5ea15f895ca98f0f2ad69e954a28755e8f9bc4b1d50604e87ffbb800352ba",
-    "skills/ai-workbench/references/sources.md": "f8d6a3e2421db9bc19fe659d2929d3bb3a6124bb1373c76584794be534c2ed27",
+    "skills/ai-workbench/references/sources.md": "d47271e8c0102e2ce5ba1f0bd7022d3c4150b6f52941cd7ab76e79ca2fd95385",
     "skills/ai-workbench/references/switching.md": "f132bf5c5e0c1a4d200949df39a7ab0e3fef495c7d7719595e780abea37ecc65",
     "skills/ai-workbench/references/troubleshooting.md": "0efe878e425003be572c1df2c3d8d332a8e79354e51d7ce64b94de7f079f9e7d",
     "skills/ai-workbench/references/windows.md": "daba70ca2cf74e038fbc1cd596325348ad9707ba57661d0d3f8e16252e042495",
@@ -50,7 +50,7 @@
     "tests/test_subscription.py": "78737a33a7a25411bdd9b18f5d45c456ca45ec3d2ada69416b49b61a7ebdab42",
     "tests/test_windows.py": "8824b69efcd1184076e09e5752059eb134ea863d0bc5eff3dbecd6dea0b95c85",
     "tests/test_workbench.py": "7846841d69f72e10ec36e0076635d9a052427ad0760c3fcdd65c8663d568b102",
-    "validation/REPORT.md": "824078f0cc4936365d4209634e7513f0f67265a3b34f8b4d636098a30ac9a1a9",
+    "validation/REPORT.md": "ccc267603f9e0999f217eb2b0c6401e80c92f7f92ec6fca8a76b5c2036269fa0",
     "validation/SKILL-SCENARIOS.md": "b06fdfc79cc216640e1b7e9e93a03116663d4c3975f3b5fa972376b6d9bf7910",
     "workbench.py": "5c73dbb5b1f44a72b16deb85559c90c468c7d2e86505b1daa82e2e8766a24e3f"
   }
