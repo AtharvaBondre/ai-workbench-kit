@@ -20,9 +20,21 @@ import shlex
 import subprocess
 import sys
 
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 SKILL = Path(__file__).resolve().parents[1]
+IS_WINDOWS = os.name == 'nt'
 class SafeError(Exception): pass
+
+def is_link(path):
+    """Symbolic link or Windows directory junction; neither is ever followed."""
+    if os.path.islink(path): return True
+    try: info = os.lstat(path)
+    except OSError: return False
+    return getattr(info, 'st_reparse_tag', 0) == 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT
+
+def home_dir(env):
+    """Where the Claude client keeps its store: %USERPROFILE% on Windows, $HOME elsewhere."""
+    return Path(env.get('USERPROFILE' if IS_WINDOWS else 'HOME') or Path.home())
 
 def parse_time(value):
     try:
@@ -31,18 +43,24 @@ def parse_time(value):
     except (ValueError, AttributeError): return None
 
 def private_json(path, value):
-    """Exclusive file creation; never overwrite or follow a destination symlink."""
+    """Exclusive file creation; never overwrite or follow a destination link.
+
+    The owner-only mode applies on macOS/Linux. Windows ignores it: there the
+    file takes the permissions of its folder, so keep it under the user profile.
+    """
     path = Path(path).expanduser().absolute()
     if not path.parent.is_dir(): raise SafeError('Output parent must already exist; choose a private local folder.')
+    if is_link(path): raise SafeError('Output already exists; choose a new filename.')
     try:
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, 'w') as f: json.dump(value, f, indent=2); f.write('\n')
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f: json.dump(value, f, indent=2); f.write('\n')
     except FileExistsError: raise SafeError('Output already exists; choose a new filename.')
 
 def read_json(path):
     try:
-        with open(Path(path).expanduser()) as f: return json.load(f)
-    except (ValueError, OSError): raise SafeError('Cannot read a required JSON file; check its path and syntax.')
+        # utf-8-sig also accepts the byte-order mark that Windows editors add.
+        with open(Path(path).expanduser(), encoding='utf-8-sig') as f: return json.load(f)
+    except (ValueError, OSError): raise SafeError('Cannot read a required JSON file; check its path and syntax, and that it is saved as UTF-8.')
 
 COMMON = {'kind','model'}
 FIELDS = {
@@ -110,7 +128,7 @@ def check_config(path):
 def configure(args):
     """Create a single intent profile through nonsecret, explained questions."""
     output=Path(args.output).expanduser().absolute()
-    if output.exists() or output.is_symlink():raise SafeError('Profile file already exists. Keep it; choose --output with a new filename. No overwrite or automatic merge.')
+    if output.exists() or is_link(output):raise SafeError('Profile file already exists. Keep it; choose --output with a new filename. No overwrite or automatic merge.')
     print('Guided terminal profile setup — no AI, login, provider call or app change.')
     print('Desktop-only users: use the Desktop guide; this profile will NOT switch Desktop.')
     print('Enter labels and account identifiers only. Never paste an API key, password or token.')
@@ -159,7 +177,8 @@ def configure(args):
     output.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
     private_json(output,payload)
     print('Saved a private profile file. Desktop and existing sessions are unchanged.')
-    print('Next: python3 workbench.py check-config --config '+shlex.quote(str(output)))
+    shown=subprocess.list2cmdline([str(output)]) if IS_WINDOWS else shlex.quote(str(output))
+    print('Next: '+('py' if IS_WINDOWS else 'python3')+' workbench.py check-config --config '+shown)
     print('Then preview launch using this profile label, the same config path, and your original project folder.')
 
 
@@ -175,13 +194,15 @@ def child_environment(source,p):
     return env
 
 def settings_paths(project,env):
-    home=Path(env.get('HOME',str(Path.home())))
-    store=Path(env.get('CLAUDE_CONFIG_DIR',str(home/'.claude'))).expanduser()
+    store=Path(env.get('CLAUDE_CONFIG_DIR',str(home_dir(env)/'.claude'))).expanduser()
     if not store.is_absolute(): raise SafeError('CLAUDE_CONFIG_DIR must be absolute so settings and sessions resolve consistently.')
     paths=[store/'settings.json', store/'settings.local.json', store/'managed-settings.json']
     for folder in [project,*project.parents]:
         paths.extend([folder/'.claude/settings.json',folder/'.claude/settings.local.json'])
-    if sys.platform=='darwin': paths.append(Path('/Library/Application Support/ClaudeCode/managed-settings.json'))
+    if IS_WINDOWS:
+        # Documented as C:\Program Files\ClaudeCode; the older ProgramData location is no longer read by the client.
+        paths.extend(Path(base)/'ClaudeCode'/'managed-settings.json' for base in (env.get('PROGRAMFILES'),'C:\\Program Files') if base)
+    elif sys.platform=='darwin': paths.append(Path('/Library/Application Support/ClaudeCode/managed-settings.json'))
     else: paths.append(Path('/etc/claude-code/managed-settings.json'))
     return list(dict.fromkeys(paths))
 
@@ -199,8 +220,24 @@ def settings_conflicts(paths):
             if routing_key(key) or key=='CLAUDE_CONFIG_DIR': found.append({'file':str(path),'key':'env.'+key})
     return found
 
+PLAIN_ARGUMENT=re.compile(r'[A-Za-z0-9@_.-][A-Za-z0-9@_.:/\[\]-]*')
+
+def resolve_command(command):
+    """Windows starts only a real file, so find claude.exe or az.cmd on PATH first.
+
+    A .cmd/.bat launcher is run through the Windows command interpreter, which
+    gives some characters a meaning. Such launchers only ever receive plain values.
+    """
+    if not IS_WINDOWS: return list(command)
+    found=shutil.which(command[0])
+    if not found: raise SafeError(command[0]+' was not found on PATH. Install it from its official source, reopen the terminal and retry.')
+    if found.lower().endswith(('.cmd','.bat')) and not all(PLAIN_ARGUMENT.fullmatch(a) for a in command[1:]):
+        raise SafeError(command[0]+' is a batch launcher on this computer, so values passed to it may only use letters, digits and . _ - : / @ [ ]. Nothing was started.')
+    return [found,*command[1:]]
+
 def run_json(args,env,cwd):
-    try: result=subprocess.run(args,env=env,cwd=cwd,capture_output=True,text=True,timeout=35,check=False)
+    args=resolve_command(args)
+    try: result=subprocess.run(args,env=env,cwd=cwd,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=35,check=False)
     except (OSError,subprocess.TimeoutExpired): raise SafeError('Identity check unavailable or timed out; no fallback attempted.')
     if result.returncode: raise SafeError('Identity check failed. Inspect provider login separately; no fallback attempted.')
     try: return json.loads(result.stdout)
@@ -225,7 +262,7 @@ def verify_identity(p,env,project):
 def load_key(p,source):
     if 'key_env' in p: value=source.get(p['key_env'],'')
     else:
-        if sys.platform!='darwin': raise SafeError('Keychain credential source requires macOS. Use an environment reference on Linux.')
+        if sys.platform!='darwin': raise SafeError('Keychain credential source requires macOS. On Linux and Windows use a key_env reference, with --ask-key if the variable is not loaded.')
         try:
             result=subprocess.run(['security','find-generic-password','-s',p['keychain_service'],'-a',p['keychain_account'],'-w'],capture_output=True,text=True,timeout=30)
         except (OSError,subprocess.TimeoutExpired): raise SafeError('Keychain lookup failed or needs user interaction.')
@@ -245,7 +282,6 @@ def prompt_key():
 
 
 def launch(args):
-    if os.name=='nt': raise SafeError('CLI launch is supported on macOS/Linux only; use the Desktop guide on Windows.')
     config=read_json(args.config)
     if not isinstance(config,dict) or not isinstance(config.get('profiles'),dict) or config.get('version')!=1 or args.profile not in config.get('profiles',{}): raise SafeError('Unknown profile or config version.')
     p=validate_profile(config['profiles'][args.profile])
@@ -267,6 +303,7 @@ def launch(args):
     if not args.confirm_idle: raise SafeError('Confirm no task is running before switching: --confirm-idle. The tool cannot prove Desktop is idle.')
     if p['kind'] in ('bedrock','foundry') and not args.reviewed_provider_policy: raise SafeError('Read your provider/profile guardrails first, then pass --reviewed-provider-policy.')
     if not shutil.which('claude'): raise SafeError('Claude CLI not found. Install from the official source or use Desktop guidance.')
+    runnable=resolve_command(command)
     verify_identity(p,env,project)
     if p['kind'] in ('api','foundry'):
         key=prompt_key() if getattr(args,'ask_key',False) else load_key(p,os.environ)
@@ -274,19 +311,19 @@ def launch(args):
         env['ANTHROPIC_API_KEY' if p['kind']=='api' else 'ANTHROPIC_FOUNDRY_API_KEY']=key
     # Do not pass arbitrary extra CLI flags, provider fallbacks or shell commands.
     print('Launching terminal Claude. Verify its provider/model before submitting work. Desktop remains unchanged.',flush=True)
-    raise SystemExit(subprocess.call(command,cwd=project,env=env))
+    raise SystemExit(subprocess.call(runnable,cwd=project,env=env))
 
 def iter_files(paths,suffix=None):
     found=set()
     for raw in paths:
         p=Path(raw).expanduser().absolute()
-        if p.is_symlink() or not p.exists(): raise SafeError('Source is missing or a symlink. Select the verified original path explicitly.')
+        if is_link(p) or not p.exists(): raise SafeError('Source is missing or a link. Select the verified original path explicitly.')
         if p.is_file(): candidates=[p]
         elif p.is_dir():
             candidates=[]
             for folder,dirs,files in os.walk(p,followlinks=False):
-                dirs[:]=sorted(d for d in dirs if not (Path(folder)/d).is_symlink())
-                candidates.extend(Path(folder)/n for n in sorted(files) if not (Path(folder)/n).is_symlink())
+                dirs[:]=sorted(d for d in dirs if not is_link(Path(folder)/d))
+                candidates.extend(Path(folder)/n for n in sorted(files) if not is_link(Path(folder)/n))
         else: raise SafeError('Only regular files/directories are supported.')
         for f in candidates:
             if f.is_file() and (suffix is None or f.suffix==suffix): found.add(f)
@@ -309,7 +346,7 @@ def snapshot(paths):
         if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns): raise SafeError('A source changed during inventory. Wait for idle and retry; no stable snapshot claimed.')
         records.append({'path':str(p),'bytes':before.st_size,'sha256':sha})
     return {'version':1,'created':datetime.now(timezone.utc).isoformat(),'roots':[str(Path(p).expanduser().absolute()) for p in paths],
-            'meaning':'metadata and hashes only; NOT a backup, transcript transfer, or proof of semantic continuity; symlinks below roots excluded', 'files':records}
+            'meaning':'metadata and hashes only; NOT a backup, transcript transfer, or proof of semantic continuity; links and junctions below roots excluded', 'files':records}
 
 def compare_snapshot(baseline):
     if baseline.get('version')!=1: raise SafeError('Unsupported manifest version.')
@@ -318,13 +355,13 @@ def compare_snapshot(baseline):
     for r in baseline['files']:
         p=Path(r['path']); known.add(p)
         if not p.exists(): state='missing'
-        elif p.is_symlink() or not p.is_file(): state='changed'
+        elif is_link(p) or not p.is_file(): state='changed'
         elif digest(p)==r['sha256']: state='unchanged'
         elif p.stat().st_size>r['bytes'] and digest(p,r['bytes'])==r['sha256']: state='appended'
         else: state='changed'
         counts[state]+=1; results.append({'path':str(p),'state':state})
     for root in baseline['roots']:
-        if Path(root).exists() and not Path(root).is_symlink():
+        if Path(root).exists() and not is_link(root):
             for p in iter_files([root]):
                 if p not in known: counts['new']+=1; known.add(p); results.append({'path':str(p),'state':'new'})
     return {'counts':counts,'files':results,'meaning':'Byte comparison only. Appended history still needs resume/context verification.'}
@@ -357,7 +394,7 @@ def usage_report(paths,kind,since):
     files=iter_files(paths,'.jsonl'); records={}; malformed=0; skipped=0; resets=0; baselines=0; schema_skips=0
     for file in files:
         prev=None
-        with open(file,errors='replace') as f:
+        with open(file,encoding='utf-8',errors='replace') as f:
             for line_no,line in enumerate(f,1):
                 try: row=json.loads(line)
                 except ValueError: malformed+=1; continue
@@ -417,7 +454,7 @@ def usage_report(paths,kind,since):
 
 def install_skill(target,apply):
     target=Path(target).expanduser().absolute(); dest=target/'ai-workbench'
-    if dest.exists() or dest.is_symlink(): raise SafeError('Skill destination already exists. Review it; this command never overwrites.')
+    if dest.exists() or is_link(dest): raise SafeError('Skill destination already exists. Review it; this command never overwrites.')
     if apply:
         target.mkdir(parents=True,exist_ok=True)
         # Copy this small self-contained skill package, never an app store or repository.
@@ -426,13 +463,20 @@ def install_skill(target,apply):
 
 def doctor():
     total,used,free=shutil.disk_usage(Path.home())
-    return {'kit_version':VERSION,'python':sys.version.split()[0],'platform':sys.platform,
+    report={'kit_version':VERSION,'python':sys.version.split()[0],'platform':sys.platform,
             'executables':{x:bool(shutil.which(x)) for x in ('claude','codex','aws','az')},
             'disk_free_gib':round(free/1024**3,1),'disk_warning':free<10*1024**3,
             'inherited_routing_variable_names':sorted(k for k in os.environ if routing_key(k)),
             'custom_claude_store':bool(os.environ.get('CLAUDE_CONFIG_DIR')),
             'checks_not_done':['login/plan/billing','Desktop mode','session visibility','model availability'],
             'notice':'Offline inventory only. No app was installed, started, updated, or reconfigured.'}
+    if IS_WINDOWS:
+        report['windows']={'git_for_windows':bool(shutil.which('git')),
+            'notes':['Git for Windows is optional: without it the Claude CLI uses PowerShell as its shell tool.',
+                     'Files this kit writes take the permissions of their folder; keep them under your user profile.',
+                     'For --ask-key use PowerShell or Windows Terminal; Git Bash cannot hide typed input.',
+                     'Inside WSL, follow the Linux instructions instead.']}
+    return report
 
 def codex_review(args):
     import tomllib
@@ -470,6 +514,9 @@ def parser():
     return p
 
 def main():
+    for stream in (sys.stdout,sys.stderr):
+        # A legacy Windows code page cannot show every character; never crash on output.
+        if hasattr(stream,'reconfigure'): stream.reconfigure(errors='replace')
     args=parser().parse_args()
     try:
         if args.command=='doctor': print(json.dumps(doctor(),indent=2))

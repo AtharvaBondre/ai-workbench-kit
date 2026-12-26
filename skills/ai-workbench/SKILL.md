@@ -5,7 +5,7 @@ description: Use when setting up Claude or Codex, switching Claude access provid
 
 # AI Workbench
 
-This package offers four workflows using one local deterministic helper. Resolve paths relative to **this SKILL.md**, including when installed outside the original repository. Start with [Choose your path](references/choose-path.md): identify Claude Desktop, Codex Desktop or terminal, and new setup versus existing work. Desktop-only users do not need Python, CLI checks or profile JSON. For script workflows, use `python3 workbench.py --help` and only the relevant reference.
+This package offers four workflows using one local deterministic helper. Resolve paths relative to **this SKILL.md**, including when installed outside the original repository. Start with [Choose your path](references/choose-path.md): identify Claude Desktop, Codex Desktop or terminal, and new setup versus existing work. Desktop-only users do not need Python, CLI checks or profile JSON. For script workflows, use `python3 workbench.py --help` and only the relevant reference. On Windows the command is `py workbench.py`; read [Windows](references/windows.md) before giving a Windows user commands.
 
 | User outcome | Read | First action |
 |---|---|---|

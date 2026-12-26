@@ -33,7 +33,7 @@ You do not need to understand every provider or install every tool. Choose the e
 
 ## Path C — Scripts and manual setup, no AI needed
 
-1. Download and extract the [latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest). Install Python 3.11+ if needed. Open Terminal **inside the extracted folder**.
+1. Download and extract the [latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest). Install Python 3.11+ if needed. Open Terminal **inside the extracted folder**. On Windows, follow the [Windows guide](windows.md) and type `py` wherever these steps show `python3`.
 2. Run `python3 workbench.py doctor`. This checks prerequisites offline. A missing optional AWS/Azure/Claude CLI is not a problem if you do not use that route; Desktop apps are not detected by this command.
 3. For a **Claude terminal profile**, run `python3 workbench.py configure`. Answer only the selected route's questions. Use the [configuration reference](configuration.md) whenever a value is unfamiliar. The wizard previews the result and saves only if you type `save`.
 4. Run `check-config` using the command shown by the wizard. This checks structure only, without looking up keys or contacting a provider.

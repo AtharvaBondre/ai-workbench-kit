@@ -14,7 +14,7 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST='validation/FILES.sha256.json'
 ROOT_FILES={'README.md','LICENSE','AGENTS.md','CONTRIBUTING.md','SECURITY.md','SUPPORT.md',
-            'CODE_OF_CONDUCT.md','CHANGELOG.md','ROADMAP.md','.gitignore','.nojekyll',
+            'CODE_OF_CONDUCT.md','CHANGELOG.md','ROADMAP.md','.gitignore','.gitattributes','.nojekyll',
             'index.html','START-HERE.html','workbench.py','build_guide.py'}
 DIRECTORIES={'.github','skills','tests','scripts','validation'}
 EXCLUDED={'.git','__pycache__','.venv','.pytest_cache','private','reports','dist'}
@@ -30,15 +30,19 @@ def release_files(root):
         if (len(rel.parts)==1 and path.name in ROOT_FILES) or (len(rel.parts)>1 and rel.parts[0] in DIRECTORIES):files.append(path)
     return files
 
+def relative(path,root):
+    """Forward-slash relative path, identical on every operating system."""
+    return path.relative_to(root).as_posix()
+
 def expected_manifest(root):
-    return {'release':'0.2.0','files':{str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in release_files(root) if str(p.relative_to(root))!=MANIFEST}}
+    return {'release':'0.3.0','files':{relative(p,root):hashlib.sha256(p.read_bytes()).hexdigest() for p in release_files(root) if relative(p,root)!=MANIFEST}}
 
 def update_manifest(root):
     target=root/MANIFEST;target.parent.mkdir(parents=True,exist_ok=True)
-    target.write_text(json.dumps(expected_manifest(root),indent=2)+'\n')
+    target.write_text(json.dumps(expected_manifest(root),indent=2)+'\n',encoding='utf-8',newline='\n')
 
 def check_manifest(root):
-    try:actual=json.loads((root/MANIFEST).read_text())
+    try:actual=json.loads((root/MANIFEST).read_text(encoding='utf-8'))
     except (OSError,ValueError):return ['Missing or invalid release manifest.']
     expected=expected_manifest(root)
     if actual==expected:return []
@@ -49,24 +53,24 @@ def privacy_findings(root):
     patterns={
       'provider credential':r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}',
       'private key':r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',
-      'personal home path':r'/(?:Users|home)/(?!example(?:/|[\s\x27\x22])|runner(?:/|[\s\x27\x22]))[A-Za-z0-9._-]+/',
+      'personal home path':r'[/\\](?:Users|home)[/\\](?!example(?:[/\\]|[\s\x27\x22])|runner(?:[/\\]|[\s\x27\x22]))[A-Za-z0-9._-]+[/\\]',
     }
     findings=[]
     for path in release_files(root):
-        if str(path.relative_to(root))==MANIFEST:continue
+        if relative(path,root)==MANIFEST:continue
         text=path.read_text(encoding='utf-8')
         for name,regex in patterns.items():
-            if re.search(regex,text):findings.append({'file':str(path.relative_to(root)),'check':name})
+            if re.search(regex,text):findings.append({'file':relative(path,root),'check':name})
     return findings
 
 def link_findings(root):
     findings=[]
     for path in release_files(root):
         if path.suffix!='.md':continue
-        for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)',path.read_text()):
+        for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)',path.read_text(encoding='utf-8')):
             if target.startswith(('https:','http:','mailto:','#')):continue
             target=target.split('#')[0]
-            if target and not (path.parent/target).exists():findings.append({'file':str(path.relative_to(root)),'missing_link':target})
+            if target and not (path.parent/target).exists():findings.append({'file':relative(path,root),'missing_link':target})
     return findings
 
 def guide_current(root):
@@ -81,7 +85,7 @@ def package(root,output):
     output=Path(output).expanduser().absolute()
     if output.exists():raise ValueError('Archive already exists; choose another filename.')
     with zipfile.ZipFile(output,'x',zipfile.ZIP_DEFLATED) as archive:
-        for path in release_files(root):archive.write(path,str(Path('ai-workbench-kit')/path.relative_to(root)))
+        for path in release_files(root):archive.write(path,'ai-workbench-kit/'+relative(path,root))
     with zipfile.ZipFile(output) as archive:
         if archive.testzip():raise ValueError('Archive integrity check failed.')
     return {'archive':str(output),'bytes':output.stat().st_size,'sha256':hashlib.sha256(output.read_bytes()).hexdigest()}

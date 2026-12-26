@@ -28,8 +28,9 @@ class OnboardingTests(unittest.TestCase):
     def test_api_wizard_writes_only_after_explicit_save(self):
         output,display=self.configure(['2','','1','EXAMPLE_API_KEY','','save'])
         self.assertEqual(json.loads(output.read_text()),{'version':1,'profiles':{'api':{'kind':'api','key_env':'EXAMPLE_API_KEY'}}})
-        self.assertEqual(output.stat().st_mode & 0o777,0o600)
-        self.assertEqual(output.parent.stat().st_mode & 0o777,0o700)
+        if os.name!='nt':  # Windows has no owner-only mode bits
+            self.assertEqual(output.stat().st_mode & 0o777,0o600)
+            self.assertEqual(output.parent.stat().st_mode & 0o777,0o700)
         self.assertIn('check-config',display);self.assertIn('Desktop',display)
 
     def test_cancel_wizard_creates_nothing(self):

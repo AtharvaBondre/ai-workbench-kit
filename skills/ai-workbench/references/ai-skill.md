@@ -12,6 +12,8 @@ From the project folder, preview a Claude Code installation:
 python3 workbench.py install-skill --target "$HOME/.claude/skills"
 ```
 
+On Windows, type `py` in place of `python3` and `$env:USERPROFILE` in place of `$HOME`; see the [Windows guide](windows.md).
+
 Apply the small package copy:
 
 ```bash

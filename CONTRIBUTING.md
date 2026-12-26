@@ -1,6 +1,6 @@
 # Maintain the kit
 
-Use Python 3.11+ with no third-party packages. Run `python3 -m unittest discover -s tests -v` from the repository root. Fixtures must use temporary directories and fake credentials; never run live account tests automatically.
+Use Python 3.11+ with no third-party packages. Run `python3 -m unittest discover -s tests -v` from the repository root (`py -m unittest discover -s tests -v` on Windows). Fixtures must use temporary directories and fake credentials; never run live account tests automatically.
 
 The self-contained skill package is the canonical implementation. The root `workbench.py` only delegates to it. Keep user documentation in the skill's references so CLI, human and AI use do not drift. The installer copies the entire small package, including scripts and references.
 
@@ -27,7 +27,7 @@ python3 build_guide.py
 python3 scripts/release_check.py
 ```
 
-CI runs the synthetic test suite on Ubuntu and macOS with Python 3.11 and 3.13. It also checks documentation links, embedded-guide freshness, release-manifest hashes and accidental private-data patterns. No provider keys or paid inference are required.
+CI runs the synthetic test suite on Ubuntu, macOS and Windows with Python 3.11 and 3.13. Keep every path the tools record or compare in forward-slash form, read and write text as UTF-8 with `\n` line endings, and guard tests that need symbolic links or owner-only file modes so they skip cleanly on Windows. It also checks documentation links, embedded-guide freshness, release-manifest hashes and accidental private-data patterns. No provider keys or paid inference are required.
 
 After any distributable file changes, regenerate the offline guide if documentation changed, then update the release manifest:
 

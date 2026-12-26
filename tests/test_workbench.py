@@ -9,6 +9,12 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / 'skills/ai-workbench/scripts/workbench.py'
+POSIX_MODES = os.name != 'nt'  # Windows has no owner-only mode bits
+
+def link_or_skip(test, link, target):
+    """Windows only lets some users create symbolic links; skip rather than fail there."""
+    try: link.symlink_to(target)
+    except OSError: test.skipTest('This user may not create symbolic links (on Windows, turn on Developer Mode).')
 
 class WorkbenchTests(unittest.TestCase):
     def setUp(self):
@@ -47,9 +53,9 @@ class WorkbenchTests(unittest.TestCase):
     def test_private_write_is_exclusive_and_rejects_symlink(self):
         p = self.root/'private.json'
         self.w.private_json(p, {'ok':True})
-        self.assertEqual(p.stat().st_mode & 0o777, 0o600)
+        if POSIX_MODES: self.assertEqual(p.stat().st_mode & 0o777, 0o600)
         with self.assertRaises(self.w.SafeError): self.w.private_json(p, {'ok':False})
-        link = self.root/'link'; link.symlink_to(p)
+        link = self.root/'link'; link_or_skip(self, link, p)
         with self.assertRaises(self.w.SafeError): self.w.private_json(link, {})
         self.assertEqual(json.loads(p.read_text()), {'ok':True})
 
@@ -65,7 +71,7 @@ class WorkbenchTests(unittest.TestCase):
         self.assertNotIn('original\n', json.dumps(baseline))
 
     def test_manifest_refuses_links_and_missing_paths(self):
-        f = self.root/'f'; f.write_text('x'); link = self.root/'link'; link.symlink_to(f)
+        f = self.root/'f'; f.write_text('x'); link = self.root/'link'; link_or_skip(self, link, f)
         for p in [link, self.root/'absent']:
             with self.assertRaises(self.w.SafeError): self.w.snapshot([p])
 

@@ -5,7 +5,8 @@ This is a list of candidates, not a promise or a request to install more tooling
 | Candidate | Evidence required before adding it |
 |---|---|
 | More Desktop walkthroughs | Reproducible behaviour in a named app version/edition, with redacted screenshots |
-| Windows helper support | Windows-specific credential, path, permission and subprocess tests |
+| Windows Credential Manager key reference | Read-only lookup through the supported Windows API, tests that never touch a contributor's own stored credentials, and no fallback to another entry |
+| Windows walkthrough on a real installation | A recorded run with the native Claude CLI and the hidden key prompt on a named Windows version |
 | More usage schemas | Public or synthetic fixtures, timestamp/counter semantics and deduplication evidence |
 | Improved prompt/subagent attribution | Reliable event relationships; unknown values must remain explicit |
 | Additional credential providers | Supported public interface, identity verification and no hidden account fallback |

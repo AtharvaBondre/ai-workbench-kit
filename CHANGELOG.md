@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+### Windows support for the scripts
+
+- `launch` now runs on Windows. The kit finds `claude`, `aws` and `az` on PATH and starts the file it finds, including `.cmd` batch launchers. A batch launcher only ever receives plain values; anything else stops before a program starts.
+- Settings conflicts are checked in the Windows locations: `%USERPROFILE%\.claude`, project `.claude` folders and `C:\Program Files\ClaudeCode\managed-settings.json`.
+- Directory junctions are treated like symbolic links: never followed, and refused as a source.
+- Text is read and written as UTF-8 on every system. A profile saved with a byte-order mark is accepted.
+- `doctor` adds a `windows` section with reminders. The wizard's next-step hint uses `py` and Windows quoting.
+- New [Windows guide](skills/ai-workbench/references/windows.md) with every command in PowerShell form, and a Windows page in the visual guide.
+- CI now also runs on Windows with Python 3.11 and 3.13. The release checks give the same result on every system; `.gitattributes` keeps line endings identical.
+
+### Known limits on Windows
+
+No saved-key lookup from Windows Credential Manager; use `key_env` with `--ask-key`. Hidden key entry needs PowerShell or Windows Terminal, not Git Bash. No real Claude CLI, account or hidden key prompt has been exercised on Windows; the tests use stand-in launchers and made-up data.
+
 ## 0.2.0 — 2026-11-24
 
 ### Guided onboarding
