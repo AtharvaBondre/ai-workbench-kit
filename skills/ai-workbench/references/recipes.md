@@ -1,6 +1,6 @@
 # Complete command recipes
 
-Use these on macOS/Linux from the extracted kit folder. No AI is needed for helper commands. An actual model conversation still needs authorised access and can consume allowance or credits.
+Use these on macOS/Linux from the extracted kit folder. **On Windows, use the [Windows guide](windows.md)**: it has the same steps as PowerShell commands. No AI is needed for helper commands. An actual model conversation still needs authorised access and can consume allowance or credits.
 
 ## First: open the right folder
 
@@ -64,7 +64,7 @@ python3 workbench.py launch api \
   --execute --confirm-idle --ask-key
 ```
 
-Paste your key into the hidden terminal prompt, not the command or chat. Verify the model/route before sending work. This does not switch Claude Desktop. For a saved Keychain method or another provider, use the [field reference](configuration.md).
+Paste your key into the hidden terminal prompt, not the command or chat. Verify the model/route before sending work. This does not switch Claude Desktop. For a saved macOS Keychain method or another provider, use the [field reference](configuration.md).
 
 ## B. Other access profiles
 

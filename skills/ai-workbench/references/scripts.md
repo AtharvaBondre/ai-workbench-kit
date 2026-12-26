@@ -6,7 +6,7 @@ These scripts use Python 3.11+ standard library. Run from the extracted project 
 python3 workbench.py --help
 ```
 
-Inside an installed skill, the same `python3 workbench.py ...` commands work from its directory; `python3 scripts/workbench.py ...` also works. All entrypoints execute the same implementation. The synthetic suite passes on macOS and Ubuntu CI with Python 3.11 and 3.13; live provider compatibility still needs recipient-side verification. Windows users should use the documentation path for this release.
+Inside an installed skill, the same `python3 workbench.py ...` commands work from its directory; `python3 scripts/workbench.py ...` also works. All entrypoints execute the same implementation. The synthetic suite passes on macOS, Ubuntu and Windows CI with Python 3.11 and 3.13; live provider compatibility still needs recipient-side verification. On Windows, type `py` in place of `python3` and use the [Windows guide](windows.md) for PowerShell forms of the commands below.
 
 New to terminal setup? Follow the [complete recipes](recipes.md). Need a value explained? Use the [configuration field reference](configuration.md).
 
@@ -27,7 +27,7 @@ New to terminal setup? Follow the [complete recipes](recipes.md). Need a value e
 | `codex-review --config FILE` | Selected TOML fields | Prints recommendations; no edits |
 | `install-skill --target DIR [--apply]` | Bundled self-contained skill | Preview by default; apply copies only the small skill package, never overwrites |
 
-`--output` requires an existing parent folder, except `configure`, which creates its output parent only after you type `save`. All output files are created exclusively with owner read/write permissions on POSIX. Existing files and destination symlinks are refused. Do not put an output inside a source folder being inventoried. Reports can contain private paths/identifiers; keep them local.
+`--output` requires an existing parent folder, except `configure`, which creates its output parent only after you type `save`. All output files are created exclusively with owner read/write permissions on macOS/Linux. Windows has no such mode: there a file takes the permissions of its folder, so keep outputs inside your user folder. Existing files and destination links are refused. Do not put an output inside a source folder being inventoried. Reports can contain private paths/identifiers; keep them local.
 
 Exit status: **0** successful check/action, **2** stopped safely on configuration/error, **3** a manifest comparison found changed/missing source files. Python argument errors also use 2. A launched Claude process returns its own exit status.
 
@@ -61,7 +61,7 @@ Credential choices for API/Foundry:
 {"kind":"api","key_env":"WORKBENCH_ANTHROPIC_KEY"}
 ```
 
-or, on macOS:
+or, on macOS only:
 
 ```json
 {"kind":"api","keychain_service":"ai-workbench-anthropic","keychain_account":"personal-api"}
@@ -79,7 +79,7 @@ python3 workbench.py launch api \
 
 A preview does not prove authentication. It lists recognised configuration conflicts by key name, never their values. Relative `CLAUDE_CONFIG_DIR` values are rejected to avoid scanning one store and launching another. The scanner checks user, local, ancestor-project and known managed JSON settings; it cannot attest to remote policy, custom hooks or every future client schema. Review those separately.
 
-For an approved CLI launch add `--execute --confirm-idle`. API/Foundry profiles using `key_env` can add `--ask-key` to enter the actual key through a hidden interactive terminal prompt for that launch only. The flag does not prompt or read a key during preview and never accepts a secret as an argument. Bedrock/Foundry also require `--reviewed-provider-policy` after you have read your profile/account rules. It never changes provider account defaults. `--resume` accepts an existing verified Claude CLI session identifier. No arbitrary extra flags are forwarded.
+For an approved CLI launch add `--execute --confirm-idle`. API/Foundry profiles using `key_env` can add `--ask-key` to enter the actual key through a hidden interactive terminal prompt for that launch only. The flag does not prompt or read a key during preview and never accepts a secret as an argument. Bedrock/Foundry also require `--reviewed-provider-policy` after you have read your profile/account rules. It never changes provider account defaults. `--resume` accepts an existing verified Claude CLI session identifier. No arbitrary extra flags are forwarded. On Windows, when `claude` is a batch launcher (`claude.cmd`), the model and session values may only use letters, digits and `. _ - : / @ [ ]`.
 
 For subscription accounts, `claude auth status --json` must report `loggedIn: true`, `authMethod: "claude.ai"`, matching `email` and `orgId`. Unknown schema stops execution. Do not alter the code to force a match; consult the installed client and supported account flow.
 
@@ -95,7 +95,7 @@ python3 workbench.py usage /absolute/path/to/selected/session.jsonl \
 
 Use `--source codex` for supported Codex event logs. The script reads no cloud Console and estimates no dollar prices. It omits message text. Invalid or incomplete usage counters are skipped and counted as `skipped_usage_records`; reports with such gaps show `partial-data` or `insufficient-data`, rather than healthy zero usage. Cache warnings, premium-model shares and large recorded-request signals are partial evidence. Full prompt/subagent costs and actual billing require the native/provider review.
 
-Roots that are symlinks or missing are rejected. Nested symlinks are excluded; their targets are not silently traversed. A file hash manifest is not a full disk backup. Use [continuity](continuity.md) for preservation and migration limits.
+Roots that are symlinks or missing are rejected. Nested symlinks are excluded; their targets are not silently traversed. Windows directory junctions are treated the same way. A file hash manifest is not a full disk backup. Use [continuity](continuity.md) for preservation and migration limits.
 
 ## Review Codex without rewriting it
 

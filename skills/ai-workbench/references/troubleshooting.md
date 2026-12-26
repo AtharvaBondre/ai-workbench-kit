@@ -17,6 +17,7 @@
 | Paid-only model/Fast mode visible | Plan entitlements and extra usage | Leave disabled. Hide only if UI supports it; don't remove memberships or edit app internals |
 | Low disk space after account switch | App storage settings, VMs, caches, worktrees, automatic downloads | Measure first. Do not delete transcripts, rewind data or worktrees under a generic cleanup rule |
 | Terminal works, Desktop tools fail | Runtime version, PATH, permissions, environment, login source | Verify from the actual destination session; do not copy all CLI config blindly |
+| A script command fails on Windows | The [Windows guide](windows.md) and its own problem table | Use the PowerShell form of the command; type `py` in place of `python3` |
 | Estimated cost disagrees with Console | Period/timezone, pricing, cache, credits, retries, shared keys | Console is billing evidence; local token estimates are diagnostic |
 
 ## Evidence to capture

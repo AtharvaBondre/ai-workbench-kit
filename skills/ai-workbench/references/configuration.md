@@ -23,7 +23,7 @@ Account identifiers and paths can still be private. A preview contains your nons
 | Profile name, e.g. `api` or `personal` | Yes | Your own lowercase label: letters, numbers and hyphens, at most 48 characters. It is not a model or login |
 | `kind` | Yes | Exactly `subscription`, `api`, `bedrock` or `foundry` |
 | `model` | Optional | Exact currently available model/inference-profile/deployment ID for this route. Omit to use the client/provider default; that default is not necessarily cheapest |
-| `--config` | For checking/launching | Path to the file you created. The wizard defaults to `~/.config/ai-workbench/profiles.json` |
+| `--config` | For checking/launching | Path to the file you created. The wizard defaults to `~/.config/ai-workbench/profiles.json`; on Windows that is `%USERPROFILE%\.config\ai-workbench\profiles.json` |
 | `--project` | For launch/handoff | Existing original project directory. Not a copied repository or a transcript folder |
 | `--resume` | Optional | Verified existing Claude CLI session identifier; a Codex ID is not interchangeable |
 
@@ -77,7 +77,7 @@ The helper supports the resource API-key route. It compares Azure CLI's current 
 
 ## Enter a key without shell history or JSON editing
 
-**Simplest one-time option on macOS/Linux:** choose `key_env` in the wizard and give it a meaningful name, even if the variable does not yet exist. At the explicit live launch, add `--ask-key`:
+**Simplest one-time option on macOS, Linux and Windows:** choose `key_env` in the wizard and give it a meaningful name, even if the variable does not yet exist. At the explicit live launch, add `--ask-key`:
 
 ```bash
 python3 workbench.py launch api \
@@ -86,9 +86,9 @@ python3 workbench.py launch api \
   --execute --confirm-idle --ask-key
 ```
 
-Run this yourself in an interactive terminal. Paste the key only into the **hidden input prompt**, where characters do not echo, then press Return. The key is used in the child process for that launch and is not written by the kit to a file or command history. Do not append the key to the command, pipe it into the program, or paste it into an AI chat. `--ask-key` only applies to API/Foundry profiles using `key_env`, and never prompts during a preview.
+On Windows, use the one-line PowerShell form in the [Windows guide](windows.md), in PowerShell or Windows Terminal. Run this yourself in an interactive terminal. Paste the key only into the **hidden input prompt**, where characters do not echo, then press Return. The key is used in the child process for that launch and is not written by the kit to a file or command history. Do not append the key to the command, pipe it into the program, or paste it into an AI chat. `--ask-key` only applies to API/Foundry profiles using `key_env`, and never prompts during a preview.
 
-**Persistent macOS option:** use Keychain Access to create a generic password item. In its current UI, map **Keychain Item Name / service** to `keychain_service`, **Account** to `keychain_account`, and put the secret only in its **Password** field. The selected Keychain must be unlocked and accessible to the launcher. This toolkit looks up an existing item; it never creates one automatically. Do not put secrets into the item name/account fields.
+**Persistent macOS option (not available on Linux or Windows):** use Keychain Access to create a generic password item. In its current UI, map **Keychain Item Name / service** to `keychain_service`, **Account** to `keychain_account`, and put the secret only in its **Password** field. The selected Keychain must be unlocked and accessible to the launcher. This toolkit looks up an existing item; it never creates one automatically. Do not put secrets into the item name/account fields.
 
 **Existing secret-loader option:** if your shell already receives the key through an approved secret manager, set `key_env` to that variable's name and omit `--ask-key`. The variable must be available in the process launching the kit; naming it in JSON does not populate it. Avoid shared shell startup files and plaintext `.env` copies for this setup.
 

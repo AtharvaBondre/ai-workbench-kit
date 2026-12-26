@@ -24,7 +24,7 @@ Changing between these two labels does not switch accounts automatically. Finish
 
 Create a key in your authorised Console organisation/workspace. Check credits, expiry, spend limits, API access and model availability there. A Claude subscription does not normally fund API usage; Console grants are not automatically recurring monthly grants.
 
-Store the key using your operating system's secret storage. On macOS, create a **generic password** in Keychain Access with the example service/account values, or use your own and update the private profile. Never paste the key into profile JSON, documentation, chat, Git or a shell command.
+Store the key using your operating system's secret storage. On macOS, create a **generic password** in Keychain Access with the example service/account values, or use your own and update the private profile. On Linux and Windows, use a `key_env` reference with `--ask-key` instead. Never paste the key into profile JSON, documentation, chat, Git or a shell command.
 
 For an environment credential reference, set it in an already trusted secret-loading process, not a startup file copied into shared projects. The wrapper reads it only for explicit execution and passes it to the child process; it never prints it. Processes launched by your assistant can inherit credentials, so review tools and hooks independently.
 

@@ -18,11 +18,12 @@ class ReleaseTests(unittest.TestCase):
     def test_inventory_excludes_private_outputs_and_git(self):
         for name in ['README.md','profiles.json','.env','reports/usage.json','.git/config','tests/__pycache__/x.pyc','skills/example/SKILL.md']:
             p=self.root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('example')
-        paths={str(p.relative_to(self.root)) for p in self.r.release_files(self.root)}
+        paths={p.relative_to(self.root).as_posix() for p in self.r.release_files(self.root)}
         self.assertEqual(paths,{'README.md','skills/example/SKILL.md'})
 
     def test_release_rejects_symlinks(self):
-        (self.root/'README.md').symlink_to('/definitely-not-a-source')
+        try:(self.root/'README.md').symlink_to('/definitely-not-a-source')
+        except OSError:self.skipTest('This user may not create symbolic links (on Windows, turn on Developer Mode).')
         with self.assertRaises(ValueError):self.r.release_files(self.root)
 
     def test_manifest_detects_modified_and_added_files(self):

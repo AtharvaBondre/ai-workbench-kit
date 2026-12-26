@@ -1,8 +1,8 @@
 # Compatibility, sources and verification limits
 
-Prepared **24 November 2026**. Treat this as a versioned starter kit, not a claim that every future app exposes the same settings.
+Prepared **24 November 2026**; Windows rows and Windows facts checked **26 December 2026**. Treat this as a versioned starter kit, not a claim that every future app exposes the same settings.
 
-The v0.2 onboarding workflows add no automatic account changes: configuration and validation are local, while hidden key entry only happens during explicit interactive execution.
+The v0.2 onboarding workflows add no automatic account changes: configuration and validation are local, while hidden key entry only happens during explicit interactive execution. v0.3 lets the same scripts run on Windows; it adds no new account or credential behaviour.
 
 ## Verification matrix
 
@@ -14,7 +14,8 @@ The v0.2 onboarding workflows add no automatic account changes: configuration an
 | Claude provider docs | Official URLs listed below; automated retrieval returned HTTP 403 during preparation | Provider examples require current documentation/installed-client validation before live use |
 | Desktop third-party controls | Guided workflow based on observed supported controls; version/edition dependent | No universal Desktop profile API, internal DB importer or silent account switch shipped |
 | Linux | Synthetic suite passes on Ubuntu CI with Python 3.11 and 3.13 | Live provider/account changes not tested |
-| Windows | Manual documentation path | Automated CLI launch is deliberately unsupported |
+| Windows | Synthetic suite passes on Windows CI with Python 3.11 and 3.13, including a stand-in batch launcher and a directory junction | No real Claude CLI, account, AWS/Azure login or hidden key prompt exercised on Windows; no Credential Manager lookup |
+| Windows install and settings locations | Official setup, settings, managed-settings and authentication pages read on 26 December 2026 | Installer options, paths and requirements change; read the official page before installing |
 | Subscriptions / models / prices | No fixed entitlement or price assumed | Confirm in the actual account, region and deployment |
 
 The launcher is conservative: it stops on known conflicting model/provider settings and unavailable identity evidence. This can require a manual configuration review before it is useful on an existing customised installation. It does not silently override that installation.
@@ -26,6 +27,7 @@ The launcher is conservative: it stops on known conflicting model/provider setti
 - [Claude Code Desktop](https://code.claude.com/docs/en/desktop)
 - [Claude Code authentication](https://code.claude.com/docs/en/authentication)
 - [Claude Code settings](https://code.claude.com/docs/en/settings)
+- [Claude Code managed settings](https://code.claude.com/docs/en/managed-settings)
 - [Claude Code model configuration](https://code.claude.com/docs/en/model-config)
 - [Claude Code on Bedrock](https://code.claude.com/docs/en/amazon-bedrock)
 - [Claude Code on Microsoft Foundry](https://code.claude.com/docs/en/microsoft-foundry)

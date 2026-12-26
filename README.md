@@ -6,7 +6,7 @@
 
 **Set up Claude and Codex, switch Claude access routes, and keep local work organised—with a guide, ordinary scripts, or an AI assistant.**
 
-Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.2.0**, prepared on **24 November 2026**.
+Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.3.0**, prepared on **26 December 2026**.
 
 ## Choose how you want to use it
 
@@ -26,7 +26,7 @@ All three options follow the **same procedures and use the same code**. You can 
 - **No-AI users:** deterministic helpers, full command recipes and explicit previews.
 - **AI-assisted users:** one portable skill follows the same guides and scripts, with a prompt fallback when skills are unavailable.
 
-Start at [Choose your path](skills/ai-workbench/references/choose-path.md). Windows currently uses the manual documentation route; live model access still depends on the user’s authorised account.
+Start at [Choose your path](skills/ai-workbench/references/choose-path.md). The scripts run on macOS, Linux and Windows; Windows users have their own [command guide](skills/ai-workbench/references/windows.md). Live model access still depends on the user’s authorised account.
 
 ## What is included
 
@@ -51,6 +51,15 @@ python3 workbench.py doctor
 python3 workbench.py --help
 ```
 
+On Windows, extract the ZIP, open the extracted folder in File Explorer, type `powershell` in the address bar and press Enter. Then run:
+
+```powershell
+py workbench.py doctor
+py workbench.py --help
+```
+
+The [Windows guide](skills/ai-workbench/references/windows.md) gives every command in PowerShell form.
+
 `doctor` is offline and changes nothing. For Desktop-only use, skip Python and follow the visual guide. There is no need to install a standalone CLI just to read this kit or use Desktop.
 
 For users who already have Git:
@@ -70,6 +79,7 @@ To install the AI option, follow the [skill guide](skills/ai-workbench/reference
 | Choose a route for my experience level | [Choose your path](skills/ai-workbench/references/choose-path.md) |
 | Understand every configuration field | [Configuration explained](skills/ai-workbench/references/configuration.md) |
 | Follow a complete command sequence | [Recipes](skills/ai-workbench/references/recipes.md) |
+| Run the scripts on Windows | [Windows setup and commands](skills/ai-workbench/references/windows.md) |
 | Set up for the first time | [Getting started](skills/ai-workbench/references/getting-started.md) |
 | Use the Desktop UI | [Desktop walkthrough](skills/ai-workbench/references/desktop.md) |
 | Understand the five access profiles | [Providers and billing routes](skills/ai-workbench/references/providers.md) |
@@ -83,7 +93,7 @@ To install the AI option, follow the [skill guide](skills/ai-workbench/reference
 
 ## Support status
 
-This is an early, independently maintained release. The CLI helpers have synthetic regression tests; live account changes require recipient-side checks. macOS is locally tested, Linux is covered by the CI test matrix, and Windows currently has the documentation path. A successful CI run is not proof of any provider's live availability.
+This is an early, independently maintained release. The CLI helpers have synthetic regression tests; live account changes require recipient-side checks. The synthetic tests run on macOS, Ubuntu and Windows in the CI test matrix. On Windows this covers the helper scripts and a stand-in batch launcher, not a real Claude CLI or account; see the [Windows guide](skills/ai-workbench/references/windows.md) for what is and is not tested. A successful CI run is not proof of any provider's live availability.
 
 ## Clear boundaries
 

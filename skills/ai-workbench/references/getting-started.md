@@ -24,6 +24,8 @@ Install **only what your chosen path needs**:
 | Claude terminal wrappers | Python plus [Claude Code CLI](https://code.claude.com/docs/en/setup) | Desktop is optional for this path |
 | Bedrock/Foundry terminal routes | Their required approved CLI/auth prerequisites | Other providers' tools |
 
+Running the scripts on Windows? The [Windows guide](windows.md) lists what to install and gives each command in PowerShell form.
+
 Do not install all providers, VMs, Docker, databases, MCP servers or plugins “just in case.” For an existing installation, inventory it before installing another copy. A separately installed CLI may be unnecessary for a Desktop-only workflow.
 
 ## 3. Choose who supplies and bills the model

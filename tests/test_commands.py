@@ -23,7 +23,11 @@ class CommandTests(unittest.TestCase):
         self.root=Path(self.tmp.name); self.project=self.root/'original'; self.project.mkdir()
 
     def call(self,*args):
-        return subprocess.run([sys.executable,str(ROOT/'workbench.py'),*map(str,args)],capture_output=True,text=True,env={'HOME':str(self.root),'PATH':os.environ['PATH']})
+        env={'HOME':str(self.root),'PATH':os.environ['PATH']}
+        if os.name=='nt':
+            # Windows finds the home folder through USERPROFILE and needs SYSTEMROOT to start Python.
+            env.update(USERPROFILE=str(self.root),SYSTEMROOT=os.environ['SYSTEMROOT'])
+        return subprocess.run([sys.executable,str(ROOT/'workbench.py'),*map(str,args)],capture_output=True,text=True,env=env)
 
     def test_non_ai_commands_preserve_originals(self):
         source=self.project/'history.jsonl'; source.write_text('{"type":"user","private_text":"DO_NOT_EXPORT"}\n')
