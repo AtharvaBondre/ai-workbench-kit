@@ -90,8 +90,8 @@ def config_folder(p,env):
     home=home_dir(env)
     folder=home/value[2:] if re.match(r'~[/\\].',value) else Path(value)
     if not folder.is_absolute(): raise SafeError('config_dir must be a full path, or start with ~/ for your home folder.')
-    if os.path.normcase(os.path.normpath(folder))==os.path.normcase(os.path.normpath(home/'.claude')):
-        raise SafeError('config_dir names the normal Claude folder. Leave config_dir out to use that one; naming it can make the CLI look for a different saved login.')
+    if same_folder(folder,home/'.claude'):  # also catches a link or different letter case
+        raise SafeError('config_dir names the normal Claude folder. Leave config_dir out, and use a terminal where CLAUDE_CONFIG_DIR is not set; naming the normal folder can make the CLI look for a different saved login.')
     return folder
 
 def validate_profile(p):
@@ -187,6 +187,7 @@ def configure(args):
     if model:p['model']=model
     if kind in ('bedrock','foundry'):
         print('Short names such as opus or haiku can point to a model your account does not have. Pinning sets the exact one.')
+        print('Small background tasks may use your main model unless haiku is pinned, which can cost more.')
         if choice('Pin models for the short names: 1 No, 2 Yes',{'1','2'},'1')=='2':
             for field in PINS:
                 pinned=ask('Exact model/deployment ID for '+field.removesuffix('_model')+'; Enter to skip',required=False)
@@ -224,15 +225,32 @@ def child_environment(source,p):
     if folder: env['CLAUDE_CONFIG_DIR']=str(folder)
     return env
 
+def main_checkout(project):
+    """For a git worktree, the main checkout: the client reads its local settings from there."""
+    for folder in [project,*project.parents]:
+        marker=folder/'.git'
+        if marker.is_dir(): return None
+        if not marker.is_file(): continue
+        try:
+            text=marker.read_text(encoding='utf-8').strip()
+            if not text.startswith('gitdir:'): return None
+            private=(folder/text[7:].strip()).resolve()
+            common=(private/(private/'commondir').read_text(encoding='utf-8').strip()).resolve()
+        except (OSError,ValueError): return None  # a submodule, or not readable: nothing more to scan
+        return common.parent if common.name=='.git' else None
+    return None
+
 def settings_paths(project,env):
     # The client does not expand "~" here, so neither does this check.
     store=Path(env.get('CLAUDE_CONFIG_DIR',str(home_dir(env)/'.claude')))
     if not store.is_absolute(): raise SafeError('CLAUDE_CONFIG_DIR must be absolute so settings and sessions resolve consistently.')
     paths=[store/'settings.json', store/'settings.local.json', store/'managed-settings.json']
     home=home_dir(env).resolve()
+    main=main_checkout(project)
+    if main: paths.append(main/'.claude/settings.local.json')
     for folder in [project,*project.parents]:
         # With another store selected, ~/.claude holds a different account's user settings, which the client does not read.
-        if folder==home and folder!=project: continue
+        if folder!=project and same_folder(folder,home): continue
         paths.extend([folder/'.claude/settings.json',folder/'.claude/settings.local.json'])
     if IS_WINDOWS:
         # Documented as C:\Program Files\ClaudeCode; the older ProgramData location is no longer read by the client.
@@ -246,14 +264,25 @@ def settings_paths(project,env):
 
 ON={'1','true','yes','on'}
 OFF={'0','false','no','off'}
-MODEL_VARIABLE=re.compile(r'ANTHROPIC_(?:MODEL|SMALL_FAST_MODEL|DEFAULT_MODEL|DEFAULT_(?:FABLE|HAIKU|OPUS|SONNET)_MODEL(?:_NAME|_DESCRIPTION|_SUPPORTED_CAPABILITIES)?)')
+MODEL_VARIABLE=re.compile(r'ANTHROPIC_(?:MODEL|SMALL_FAST_MODEL|DEFAULT_MODEL|(?:DEFAULT_(?:FABLE|HAIKU|OPUS|SONNET)_MODEL|CUSTOM_MODEL_OPTION)(?:_NAME|_DESCRIPTION|_SUPPORTED_CAPABILITIES)?)')
+# Request or tool preferences: they can change price or behaviour, never whose account is used.
+PREFERENCE=re.compile(r'DISABLE_PROMPT_CACHING(?:_[A-Z]+)?|ANTHROPIC_BETAS|ANTHROPIC_BEDROCK_SERVICE_TIER|AWS_PAGER|AWS_SDK_LOAD_CONFIG')
+REVIEWED=('apiKeyHelper','model','modelOverrides','forceLoginMethod','forceLoginOrgUUID','forceLoginGatewayUrl','policyHelper','awsAuthRefresh','awsCredentialExport')
 MATCHES='same as this profile'
+ELSEWHERE='names a model in a different AWS account or region'
 
 def same_folder(a,b):
     try:
         if os.path.samefile(a,b): return True
     except (OSError,ValueError): pass
     return os.path.normcase(os.path.normpath(a))==os.path.normcase(os.path.normpath(b))
+
+def other_account_model(value,p):
+    """True when a Bedrock model address (ARN) names a different AWS account or region from the profile."""
+    found=re.match(r'arn:aws[a-z-]*:bedrock:([^:]*):([^:]*):',value) if isinstance(value,str) else None
+    if not found: return False
+    region,account=found.groups()
+    return p['kind']!='bedrock' or bool(region and region!=p['region']) or bool(account and account!=p['account_id'])
 
 def refreshes_this_profile(command,p):
     """True only for the documented single-sign-on refresh of this exact AWS profile."""
@@ -264,6 +293,11 @@ def refreshes_this_profile(command,p):
 
 def review_setting(key,value,p):
     """(problem, note) for one top-level setting; at most one is text."""
+    if key=='model' and not p.get('model') and other_account_model(value,p): return ELSEWHERE,None
+    if key=='modelOverrides':
+        if not isinstance(value,dict) or any(other_account_model(v,p) for v in value.values()): return ELSEWHERE,None
+        return None,'maps model names to provider models; check they are available on this route'
+    if key=='policyHelper': return 'runs a company program whose policy this kit cannot see',None
     if key=='model': return None,'not used: this profile names its own model' if p.get('model') else 'this saved model will be used; check it is available on this route'
     if key=='forceLoginMethod' and p['kind']=='subscription' and value=='claudeai': return None,MATCHES
     if key=='forceLoginOrgUUID' and p['kind']=='subscription':
@@ -276,7 +310,8 @@ def review_env(key,value,p,env,store):
     """(problem, note) for one settings `env` entry. The client lets these replace what the launcher sets."""
     text=str(value)
     if key=='CLAUDE_CONFIG_DIR':
-        return (None,MATCHES) if text and same_folder(text,store) else ('points to a different Claude folder',None)
+        # The normal folder named here can select a different saved login, so only a profile's own folder matches.
+        return (None,MATCHES) if key in env and os.path.isabs(text) and same_folder(text,store) else ('can point to a different Claude folder or saved login',None)
     if key in env:
         same=text==env[key] or (key.startswith('CLAUDE_CODE_USE_') and text.lower() in ON)
         return (None,MATCHES) if same else ('differs from this profile and would replace it',None)
@@ -284,6 +319,9 @@ def review_env(key,value,p,env,store):
     needed={'api':'ANTHROPIC_API_KEY','foundry':'ANTHROPIC_FOUNDRY_API_KEY'}.get(p['kind'])
     if key!=needed and (not text or (key.startswith('CLAUDE_CODE_USE_') and text.lower() in OFF)): return None,'switched off or blank'
     if (key.startswith('AWS_') and p['kind']!='bedrock') or (key.startswith('AZURE_') and p['kind']!='foundry'): return None,'not used by this route; other tools may use it'
+    if PREFERENCE.fullmatch(key): return None,'can change price or behaviour, not the account'
+    if key=='ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION' and text==p.get('region'): return None,MATCHES
+    if MODEL_VARIABLE.fullmatch(key) and other_account_model(text,p): return ELSEWHERE,None
     if MODEL_VARIABLE.fullmatch(key): return None,'chooses a model; check it is available on this route'
     return 'can change the provider, key or account used',None
 
@@ -297,7 +335,7 @@ def review_settings(paths,p,env):
         if not isinstance(data,dict): raise SafeError('Settings object has unsupported structure.')
         entries=data.get('env',{})
         if not isinstance(entries,dict): raise SafeError('Settings env has unsupported structure.')
-        found=[(key,*review_setting(key,data[key],p)) for key in ('apiKeyHelper','model','forceLoginMethod','forceLoginOrgUUID','awsAuthRefresh','awsCredentialExport') if key in data]
+        found=[(key,*review_setting(key,data[key],p)) for key in REVIEWED if key in data]
         found+=[('env.'+key,*review_env(key,value,p,env,store)) for key,value in entries.items() if routing_key(key) or key=='CLAUDE_CONFIG_DIR']
         for key,problem,note in found:
             if problem: conflicts.append({'file':str(path),'key':key,'reason':problem})
@@ -399,6 +437,7 @@ def launch(args):
     folder=config_folder(p,os.environ)
     notes+=[{'shell_variable':name,'note':'not passed on; to keep this model choice, put it in the profile as '+field}
             for field,name in PINS.items() if field in FIELDS[p['kind']] and os.environ.get(name) and name not in env]
+    if not folder and env.get('CLAUDE_CONFIG_DIR'): notes.append({'shell_variable':'CLAUDE_CONFIG_DIR','note':'set in this terminal, so that folder is used instead of the normal one'})
     command=['claude']
     if p.get('model'): command+=['--model',p['model']]
     if args.resume: command+=['--resume',args.resume]

@@ -23,7 +23,7 @@ Account identifiers and paths can still be private. A preview contains your nons
 | Profile name, e.g. `api` or `personal` | Yes | Your own lowercase label: letters, numbers and hyphens, at most 48 characters. It is not a model or login |
 | `kind` | Yes | Exactly `subscription`, `api`, `bedrock` or `foundry` |
 | `model` | Optional | Exact currently available model/inference-profile/deployment ID for this route. Omit to use the client/provider default; that default is not necessarily cheapest |
-| `config_dir` | Optional | A separate Claude folder for this profile, such as `~/.claude-work`. Use a full path or start with `~/`. It has its own login, settings and history; read [providers](providers.md) first. Leave it out for the normal folder |
+| `config_dir` | Optional | A separate Claude folder for this profile, such as `~/.claude-work`. Use a full path or start with `~/`. It has its own login, settings and history; read [providers](providers.md) first. Leave it out for the normal folder, in a terminal where `CLAUDE_CONFIG_DIR` is not set |
 | `--config` | For checking/launching | Path to the file you created. The wizard defaults to `~/.config/ai-workbench/profiles.json`; on Windows that is `%USERPROFILE%\.config\ai-workbench\profiles.json` |
 | `--project` | For launch/handoff | Existing original project directory. Not a copied repository or a transcript folder |
 | `--resume` | Optional | Verified existing Claude CLI session identifier; a Codex ID is not interchangeable |

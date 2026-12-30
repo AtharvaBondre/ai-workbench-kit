@@ -8,7 +8,7 @@
 | Wrong project/random directory heading | Exact stored worktree path | Locate original directory and uncommitted work; do not silently point elsewhere |
 | Wrapper stops with settings conflicts | The `reason` beside each key under `conflicts` | Use a profile that matches those settings, or change the setting yourself after saving a copy. For another subscription account, consider [its own folder](switching.md) |
 | An old terminal session is gone | `terminal_session_retention` in `doctor` | Claude Code deletes terminal sessions unused for 30 days by default. See [continuity](continuity.md) to keep them longer |
-| Sessions missing after adding `config_dir` | `claude_folder` in the preview | Each folder has its own history. Launch the profile without `config_dir` to see the earlier sessions |
+| Sessions missing after adding `config_dir` | `claude_folder` in the preview | Each folder has its own history. Launch the profile without `config_dir`, in a terminal where `CLAUDE_CONFIG_DIR` is not set, to see the earlier sessions |
 | "The folder in config_dir does not exist yet" | Whether you created it and signed in there | Follow the two-account steps in [switching](switching.md) |
 | Bedrock/Foundry says a model is unavailable for `opus` or `haiku` | Which model the short name stands for | Pin the exact model in the profile; see [providers](providers.md) |
 | "The Claude CLI is not signed in" | Whether you signed in to the CLI, not only to Claude Desktop | Run `claude auth login`, choose the intended account, then retry |

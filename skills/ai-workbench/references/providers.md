@@ -68,7 +68,7 @@ Keep `model` absent to use the provider/client default, or set an exact model/de
 
 ### Pin the short names on Bedrock and Foundry
 
-Short names such as `opus`, `sonnet` and `haiku` stand for a built-in default model. On Bedrock and Foundry that default can be older than you expect, or missing from your account. The `haiku` name is also used for small background tasks. To choose exactly what each name means, add `opus_model`, `sonnet_model`, `haiku_model` or `fable_model` to the profile. Use the exact Bedrock model/inference-profile ID or Foundry deployment name. The wizard offers this too.
+Short names such as `opus`, `sonnet` and `haiku` stand for a built-in default model. On Bedrock and Foundry that default can be older than you expect, or missing from your account. Small background tasks, such as naming a session, do not use Haiku there unless you pin it: Foundry uses your main model, and Bedrock uses Sonnet, or your main model once you choose a model or pin only `opus_model`. That can cost more, so pin `haiku_model` too if your account has a Haiku model. To choose exactly what each name means, add `opus_model`, `sonnet_model`, `haiku_model` or `fable_model` to the profile. Use the exact Bedrock model/inference-profile ID or Foundry deployment name. The wizard offers this too.
 
 The launcher passes pins only to the session it starts. It does not pass on pins set in your shell, and the preview tells you when it has left one out.
 

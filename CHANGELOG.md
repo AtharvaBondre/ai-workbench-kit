@@ -13,6 +13,7 @@
 ### Fixed
 
 - `CLAUDE_CODE_USE_POWERSHELL_TOOL` was mistaken for a provider switch. It stopped a launch, and was removed from the session.
+- A company gateway, a policy program and `modelOverrides` are now checked. So are the main checkout's local settings when you work in a git worktree.
 - Company policy split into `managed-settings.d` files is now checked.
 - A `CLAUDE_CONFIG_DIR` that begins with `~` is refused. Claude Code does not expand it, so the kit was checking a different folder from the one in use.
 - Links to OpenAI and Claude pages that had moved.

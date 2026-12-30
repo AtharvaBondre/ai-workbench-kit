@@ -95,6 +95,29 @@ class SettingsReviewTests(Base):
         self.assertEqual(self.review({'env':{'CLAUDE_CODE_USE_POWERSHELL_TOOL':'1','AWS_PROFILE':'tools'}},WORK)[0],[])
         self.assertEqual(self.w.child_environment({'CLAUDE_CODE_USE_POWERSHELL_TOOL':'1'},WORK),{'CLAUDE_CODE_USE_POWERSHELL_TOOL':'1'})
 
+    def test_model_address_in_another_account_or_region_stops(self):
+        here='arn:aws:bedrock:us-west-2:123456789012:application-inference-profile/x'
+        for bad in (here.replace('us-west-2','eu-central-1'),here.replace('123456789012','999999999999')):
+            for settings in ({'model':bad},{'modelOverrides':{'example':bad}},{'env':{'ANTHROPIC_MODEL':bad}},{'env':{'ANTHROPIC_DEFAULT_OPUS_MODEL':bad}}):
+                with self.subTest(settings=settings):
+                    conflicts,_,shown=self.review(settings,BEDROCK);self.assertEqual(len(conflicts),1);self.assertNotIn('arn:',shown)
+        for good in (here,'arn:aws:bedrock:us-west-2::foundation-model/x','us.example-model'):
+            with self.subTest(good=good):self.assertEqual(self.review({'model':good,'modelOverrides':{'example':good},'env':{'ANTHROPIC_MODEL':good}},BEDROCK)[0],[])
+
+    def test_company_gateway_and_policy_program_stop(self):
+        self.assertEqual(self.review({'forceLoginGatewayUrl':'https://hush.invalid','policyHelper':{'path':'/x'}},API)[0],['forceLoginGatewayUrl','policyHelper'])
+
+    def test_price_and_tool_preferences_do_not_stop(self):
+        extra={'DISABLE_PROMPT_CACHING':'1','DISABLE_PROMPT_CACHING_OPUS':'1','ANTHROPIC_BETAS':'x','ANTHROPIC_CUSTOM_MODEL_OPTION':'x','ANTHROPIC_BEDROCK_SERVICE_TIER':'flex','AWS_PAGER':'cat','AWS_SDK_LOAD_CONFIG':'1','ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION':'us-west-2'}
+        self.assertEqual(self.review({'env':extra},BEDROCK)[0],[])
+
+    def test_worktree_reads_the_main_checkout_local_settings(self):
+        main=self.home/'main';private=main/'.git'/'worktrees'/'side';private.mkdir(parents=True);(private/'commondir').write_text('../..\n')
+        side=self.home/'side';(side/'inner').mkdir(parents=True);(side/'.git').write_text('gitdir: '+str(private)+'\n')
+        for start in (side,side/'inner'):self.assertIn(main/'.claude'/'settings.local.json',self.w.settings_paths(start,self.env))
+        self.assertIsNone(self.w.main_checkout(main));self.assertIsNone(self.w.main_checkout(self.project))
+        (side/'.git').write_text('gitdir: missing\n');self.assertIsNone(self.w.main_checkout(side))
+
     def test_split_managed_policy_is_read(self):
         store=self.home/'.claude';self.save({},'.claude','managed-settings.json')
         piece=self.save({'apiKeyHelper':'x'},'.claude/managed-settings.d','10-login.json');hidden=self.save({},'.claude/managed-settings.d','.draft.json')
@@ -115,14 +138,18 @@ class ModelPinTests(Base):
 
 class SeparateFolderTests(Base):
     def setUp(self):
-        super().setUp()
+        super().setUp();self.real_paths=self.w.settings_paths
         self.profile={**WORK,'config_dir':'~/.claude-work'};self.folder=self.home/'.claude-work'
+
+    def scan(self,project,env):
+        # A real company policy on the computer running the tests must not affect them.
+        return [p for p in self.real_paths(project,env) if self.root in p.parents]
 
     def launch(self,profile,execute=False,reply=None,extra=None,code=0):
         config=self.root/'profiles.json';config.write_text(json.dumps({'version':1,'profiles':{'work':profile}}),encoding='utf-8')
         args=argparse.Namespace(config=str(config),profile='work',project=str(self.project),resume=None,execute=execute,confirm_idle=True,reviewed_provider_policy=True)
         done=subprocess.CompletedProcess([],code,stdout=json.dumps(reply),stderr='');output=io.StringIO()
-        with patch.dict(os.environ,{**self.env,**(extra or {})},clear=True),patch.object(self.w,'resolve_command',side_effect=list),patch.object(self.w.shutil,'which',return_value='/fake/claude'),patch.object(self.w.subprocess,'run',return_value=done) as status,patch.object(self.w.subprocess,'call',return_value=0) as child,contextlib.redirect_stdout(output):
+        with patch.dict(os.environ,{**self.env,**(extra or {})},clear=True),patch.object(self.w,'settings_paths',side_effect=self.scan),patch.object(self.w,'resolve_command',side_effect=list),patch.object(self.w.shutil,'which',return_value='/fake/claude'),patch.object(self.w.subprocess,'run',return_value=done) as status,patch.object(self.w.subprocess,'call',return_value=0) as child,contextlib.redirect_stdout(output):
             try:self.w.launch(args)
             except SystemExit as ended:self.assertEqual(ended.code,0)
         return json.loads(output.getvalue().split('Launching terminal')[0]),status,child
@@ -167,6 +194,17 @@ class SeparateFolderTests(Base):
     def test_settings_may_not_point_elsewhere(self):
         self.assertEqual(self.review({'env':{'CLAUDE_CONFIG_DIR':str(self.folder)}},self.profile)[0],[])
         self.assertEqual(self.review({'env':{'CLAUDE_CONFIG_DIR':str(self.folder)}},WORK)[0],['env.CLAUDE_CONFIG_DIR'])
+        for value in (str(self.home/'.claude'),'.claude'):self.assertEqual(self.review({'env':{'CLAUDE_CONFIG_DIR':value}},WORK)[0],['env.CLAUDE_CONFIG_DIR'])
+
+    def test_a_link_to_the_normal_folder_is_not_a_separate_folder(self):
+        (self.home/'.claude').mkdir()
+        try:(self.home/'.claude-link').symlink_to(self.home/'.claude',target_is_directory=True)
+        except OSError:self.skipTest('This user may not create symbolic links (on Windows, turn on Developer Mode).')
+        with patch.dict(os.environ,self.env),self.assertRaises(self.w.SafeError):self.w.validate_profile({**WORK,'config_dir':'~/.claude-link'})
+
+    def test_folder_set_in_the_terminal_is_mentioned(self):
+        plan,_,_=self.launch(API,extra={'CLAUDE_CONFIG_DIR':str(self.folder)})
+        self.assertEqual([n['shell_variable'] for n in plan['notes']],['CLAUDE_CONFIG_DIR'])
 
     def test_unexpanded_home_shorthand_is_refused(self):
         with self.assertRaises(self.w.SafeError):self.w.settings_paths(self.project,{**self.env,'CLAUDE_CONFIG_DIR':'~/.claude-work'})
