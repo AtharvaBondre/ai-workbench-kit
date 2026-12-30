@@ -29,3 +29,26 @@ jobs:
         run: python scripts/release_check.py
       - name: Command entry point
         run: python workbench.py --help
+  plugin:
+    name: Plugin validates and installs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HOME: ${{ github.workspace }}/../plugin-home
+      DISABLE_AUTOUPDATER: '1'
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install a fixed Claude Code version (no sign-in)
+        run: mkdir -p "$HOME" && npm install --prefix "$HOME/cli" @anthropic-ai/claude-code@2.1.325
+      - name: Validate
+        run: '"$HOME/cli/node_modules/.bin/claude" plugin validate . --profile directory --strict'
+      - name: Install from this checkout into an empty home folder
+        run: |
+          claude="$HOME/cli/node_modules/.bin/claude"
+          "$claude" plugin marketplace add "$PWD"
+          "$claude" plugin install ai-workbench@ai-workbench-kit
+          "$claude" plugin details ai-workbench | tee details.txt
+          grep -q 'Skills (1)' details.txt && grep -q 'Hooks (0)' details.txt && grep -q 'MCP servers (0)' details.txt

@@ -1,10 +1,36 @@
 # Use the same toolkit through an AI assistant
 
-The bundled **ai-workbench** skill has four modes: setup, switch access, preserve/continue work, and review usage. It contains the full script, guides and examples. It needs no separate plugin or MCP server.
+The bundled **ai-workbench** skill has four modes: setup, switch access, preserve/continue work, and review usage. It contains the full script, guides and examples. It needs no MCP server. Install it as a Claude Code plugin **or** as a plain skill, not both.
 
 The assistant must first choose Desktop or terminal and human-guided or automated work. Desktop-only users do not need Python, `doctor` or profile JSON. All modes use the same [configuration reference](configuration.md), [recipes](recipes.md) and acceptance checks.
 
-## Install only where you want it
+## Install as a Claude Code plugin
+
+This is the simplest way for Claude Code, on macOS, Linux and Windows. In a session, type:
+
+```text
+/plugin install ai-workbench --marketplace AtharvaBondre/ai-workbench-kit
+```
+
+That one line needs Claude Code 2.1.275 or later. On an older version, use two lines:
+
+```text
+/plugin marketplace add AtharvaBondre/ai-workbench-kit
+/plugin install ai-workbench@ai-workbench-kit
+```
+
+You can also run these in a normal terminal as `claude plugin marketplace add ...` and `claude plugin install ...`.
+
+- **What you get:** one skill with its guides and scripts. No hooks, MCP servers, background programs or telemetry. The guides need nothing else; the scripts need Python 3.11 or later.
+- **Its name:** `/ai-workbench:ai-workbench`. Claude can also use it when you describe the task in plain words.
+- **What it costs:** its short description is added to every session, about 55 tokens by Claude Code's own estimate. The full instructions load only when the skill is used.
+- **Updates:** `/plugin marketplace update ai-workbench-kit`, then update the plugin from the `/plugin` screen.
+- **Remove it:** `/plugin uninstall ai-workbench@ai-workbench-kit`. Your profiles and reports are stored elsewhere and stay.
+- **A separate Claude folder** ([config_dir](switching.md)) has its own plugins. Install it there too if you want it for that account.
+
+Already copied the skill with `install-skill`? Remove that copy yourself first, so that Claude does not list the same skill twice.
+
+## Install as a plain skill
 
 From the project folder, preview a Claude Code installation:
 
@@ -26,7 +52,7 @@ The installed copy is self-contained; its internal links stay valid after extrac
 
 ## Invoke it
 
-In a local Claude Code session, type `/ai-workbench` if it is listed in your skills menu. In Codex, use `$ai-workbench` or its skill picker if supported. If it does not appear, inspect the selected project's runtime/skill discovery settings. Follow the client's reload instructions after tasks are idle; do not reset a session to discover a skill.
+In a local Claude Code session, type `/ai-workbench:ai-workbench` for the plugin, or `/ai-workbench` for the plain skill. In Codex, use `$ai-workbench` or its skill picker if supported. If it does not appear, inspect the selected project's runtime/skill discovery settings. Follow the client's reload instructions after tasks are idle; do not reset a session to discover a skill.
 
 Example requests:
 

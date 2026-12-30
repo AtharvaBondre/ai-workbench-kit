@@ -26,6 +26,6 @@ Command syntax and failure states: [Script reference](references/scripts.md). Pr
 - A manifest proves recorded bytes, not preserved model state or successful resumption. Use the acceptance checks in the continuity guide before declaring completion. Report missing sources and unverified sessions explicitly. Before a user relies on old terminal sessions, check `terminal_session_retention` in `doctor`: they are deleted after 30 unused days by default.
 - Preview commands before applying. The user must authorise live account/provider changes; existing authorisation is sufficient. CLI execution requires idle confirmation and, for cloud providers, reviewed account guardrails. Never repair account mismatches by guessing another account.
 - Credentials stay in the user's secret store. Reports and handoffs stay local. Shared logins and disabled remote control do not establish an absolute privacy boundary; inference still reaches the selected provider.
-- Installation copies only this small self-contained package. It does not enable plugins, hooks, MCPs or alter billing. Do not install a second copy where this skill already exists.
+- Installation copies only this small self-contained package. It does not enable plugins, hooks, MCPs or alter billing. Do not install a second copy where this skill already exists, including as a plugin.
 
 Close out with the app, route, verified account/organisation, session continuity evidence, costs/limits checked, files changed and remaining checks. Never equate a record count with “100% seamless.”
