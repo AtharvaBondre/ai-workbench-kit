@@ -5,7 +5,37 @@ There are two different operations:
 - **Change the provider in the same client:** original local files can stay where they are, while the client changes authentication/routing. Session access still needs checking after account changes.
 - **Move from Codex to Claude (or back):** preserve the original histories and create a useful continuation handoff. The destination cannot inherit hidden model state, live tool handles or an identical native conversation automatically.
 
+## Built-in import: use it first for settings
+
+Both apps can now bring over your setup. They do not change the original.
+
+| Direction | Command | Brings over | Limits |
+|---|---|---|---|
+| Codex, Gemini CLI or Cursor → Claude Code | `claude import codex --dry-run` to preview, then `claude import codex` | Instruction files, MCP servers, commands, subagents and skills. **Not** past conversations | Claude Code 2.1.213 or later. Not on Bedrock, Foundry or Google Cloud |
+| Claude Code → Codex terminal | `/import` in an idle Codex session | Setup, project files and up to 50 chats from the last 30 days | Older chats need another method |
+| Claude Code → ChatGPT desktop app | **Settings > Import** | Instructions, settings, skills, plugins, projects and recent work | Plugins and connections may need signing in again |
+
+Review what an import lists before accepting it. MCP servers and skills can run programs. Sources: [Claude Code commands](https://code.claude.com/docs/en/commands), [OpenAI import guide](https://learn.chatgpt.com/docs/import).
+
+An import moves configuration and, in some cases, old chats. It does not record your current goal, decisions or unfinished work. Use the handoff below for that.
+
+## Handoffs have limits
+
 A concise handoff can miss detail. Keep original history references accessible and use them when needed; do not describe a summary as a lossless replacement for the source.
+
+## Old terminal sessions are deleted after 30 days
+
+By default, Claude Code deletes a **terminal** session that has not been used for 30 days. It shows no message. The session then disappears from `/resume`, and a handoff that points to its file points to nothing.
+
+Sessions started or last continued in Claude Desktop's Code tab are kept at any age by default. Your organisation's policy can shorten either period.
+
+Run `doctor` to see your period. To keep sessions longer, add this to the settings file in your Claude folder, normally `~/.claude/settings.json`, and keep the settings already there:
+
+```json
+{"cleanupPeriodDays": 3650}
+```
+
+The number is days, and the smallest allowed is 1. Do not use 0. A longer period uses more disk space and keeps private conversations on your computer for longer. Each separate `config_dir` folder needs its own setting. Change this **before** you rely on old sessions: a deleted session cannot be recovered by this kit. Source: [Claude Code settings](https://code.claude.com/docs/en/settings-reference#cleanupperioddays).
 
 ## What stays in place
 

@@ -6,7 +6,7 @@
 
 **Set up Claude and Codex, switch Claude access routes, and keep local work organised—with a guide, ordinary scripts, or an AI assistant.**
 
-Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.3.1**, prepared on **26 December 2026**.
+Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.4.0**, prepared on **30 December 2026**.
 
 ## Choose how you want to use it
 
@@ -33,7 +33,9 @@ Start at [Choose your path](skills/ai-workbench/references/choose-path.md). The 
 - Claude Desktop and Claude Code installation, first-run checks and model selection guidance.
 - Five named Claude access profiles: **AWS Bedrock, Azure Foundry, Anthropic API, subscription account A and subscription account B**. Historical “Pro”/“Ultra” names are editable labels; current availability and billing must be checked with the provider.
 - Guided creation of one profile without JSON editing, an offline `check-config` command, and a required/optional field reference.
-- Process-scoped CLI launchers with preview, identity checks and credential references. No shell startup-file edits.
+- Process-scoped CLI launchers with preview, identity checks and credential references. They accept your existing Claude settings when those match the profile, and stop when they would change the account, provider or key.
+- An optional separate Claude folder per account, so two accounts can stay signed in for terminal use.
+- A warning about old terminal sessions, which Claude Code deletes after 30 unused days by default. No shell startup-file edits.
 - A Desktop switching and rollback checklist. **A CLI wrapper does not switch the Desktop app.**
 - Codex setup guidance and a read-only configuration review.
 - Session file manifests and small handoff templates that reference original files. No bulk transcript or repository copying.

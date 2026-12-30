@@ -35,7 +35,7 @@ def relative(path,root):
     return path.relative_to(root).as_posix()
 
 def expected_manifest(root):
-    return {'release':'0.3.1','files':{relative(p,root):hashlib.sha256(p.read_bytes()).hexdigest() for p in release_files(root) if relative(p,root)!=MANIFEST}}
+    return {'release':'0.4.0','files':{relative(p,root):hashlib.sha256(p.read_bytes()).hexdigest() for p in release_files(root) if relative(p,root)!=MANIFEST}}
 
 def update_manifest(root):
     target=root/MANIFEST;target.parent.mkdir(parents=True,exist_ok=True)

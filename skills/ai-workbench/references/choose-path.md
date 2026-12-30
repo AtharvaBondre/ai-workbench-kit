@@ -13,7 +13,7 @@ You do not need to understand every provider or install every tool. Choose the e
 
 ## Path A — Claude Desktop, no terminal
 
-1. Install **only Claude Desktop** from [the official download](https://claude.ai/download), or open the existing installation.
+1. Install **only Claude Desktop** from [the official download](https://claude.com/download), or open the existing installation.
 2. Sign in with the intended account and choose the intended organisation. If you need an API, Bedrock or Foundry connection, read the supported third-party section of the [Desktop guide](desktop.md); availability depends on your app build.
 3. Select **Code**, then the **local computer** environment, and select your project folder. For new work, create an ordinary empty folder. For existing work, retain its original folder.
 4. Check the account, route and model. Try one small, non-sensitive task; this consumes your account's normal usage.
@@ -23,7 +23,7 @@ You do not need to understand every provider or install every tool. Choose the e
 
 ## Path B — Codex Desktop, no terminal
 
-1. Install/open Codex using [OpenAI's official guide](https://developers.openai.com/codex/app/).
+1. Install/open Codex using [OpenAI's official guide](https://learn.chatgpt.com/docs/app).
 2. Sign in through the app's supported flow and verify the account and billing route.
 3. Select the original project folder, or create a folder for genuinely new work.
 4. Select an available routine coding model and appropriate effort. Keep normal permission prompts.

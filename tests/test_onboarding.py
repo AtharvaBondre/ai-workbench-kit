@@ -34,7 +34,7 @@ class OnboardingTests(unittest.TestCase):
         self.assertIn('check-config',display);self.assertIn('Desktop',display)
 
     def test_cancel_wizard_creates_nothing(self):
-        output,display=self.configure(['1','personal','person@example.com','org-example','','cancel'])
+        output,display=self.configure(['1','personal','person@example.com','org-example','','','cancel'])
         self.assertFalse(output.parent.exists());self.assertIn('Nothing saved',display)
 
     def test_existing_profile_is_not_overwritten(self):
@@ -44,14 +44,25 @@ class OnboardingTests(unittest.TestCase):
         self.assertEqual(output.read_text(),'preserve')
 
     def test_bedrock_guided_fields(self):
-        output,_=self.configure(['3','','coding','us-west-2','123456789012','arn:aws:iam::123456789012:user/coding','example-model','save'])
+        output,_=self.configure(['3','','coding','us-west-2','123456789012','arn:aws:iam::123456789012:user/coding','example-model','','save'])
         p=json.loads(output.read_text())['profiles']['bedrock']
         self.assertEqual(p['aws_profile'],'coding');self.assertEqual(p['model'],'example-model')
 
     def test_foundry_guided_fields(self):
-        output,_=self.configure(['4','','example-resource','sub-example','tenant-example','person@example.com','1','EXAMPLE_FOUNDRY_KEY','example-deployment','save'])
+        output,_=self.configure(['4','','example-resource','sub-example','tenant-example','person@example.com','1','EXAMPLE_FOUNDRY_KEY','example-deployment','','save'])
         p=json.loads(output.read_text())['profiles']['foundry']
         self.assertEqual(p['resource'],'example-resource');self.assertEqual(p['key_env'],'EXAMPLE_FOUNDRY_KEY')
+
+    def test_guided_model_pins_can_be_partly_skipped(self):
+        output,_=self.configure(['3','','coding','us-west-2','123456789012','arn:aws:iam::123456789012:user/coding','','2','example-opus','','example-haiku','','save'])
+        p=json.loads(output.read_text())['profiles']['bedrock']
+        self.assertEqual((p['opus_model'],p['haiku_model']),('example-opus','example-haiku'))
+        self.assertNotIn('sonnet_model',p);self.assertNotIn('fable_model',p)
+
+    def test_guided_separate_folder_for_a_second_account(self):
+        output,display=self.configure(['1','work','person@example.com','org-example','','~/.claude-work','save'])
+        self.assertEqual(json.loads(output.read_text())['profiles']['work']['config_dir'],'~/.claude-work')
+        self.assertIn('own history',display)
 
     def test_keychain_guided_fields_on_macos(self):
         with patch.object(self.w.sys,'platform','darwin'):

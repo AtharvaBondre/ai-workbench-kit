@@ -89,8 +89,11 @@ class SimulatedWindowsTests(Base):
         self.assertNotIn('python3',stream.getvalue())
 
     def test_doctor_explains_windows_only_on_windows(self):
-        self.assertEqual('windows' in self.w.doctor(),ON_WINDOWS)
-        with patch.object(self.w,'IS_WINDOWS',True):report=self.w.doctor()
+        home={'HOME':str(self.root),'USERPROFILE':str(self.root)}  # never read a contributor's own settings
+        with patch.dict(os.environ,home):
+            os.environ.pop('CLAUDE_CONFIG_DIR',None)
+            self.assertEqual('windows' in self.w.doctor(),ON_WINDOWS)
+            with patch.object(self.w,'IS_WINDOWS',True):report=self.w.doctor()
         self.assertIn('git_for_windows',report['windows']);self.assertTrue(report['windows']['notes'])
 
 class EncodingTests(Base):

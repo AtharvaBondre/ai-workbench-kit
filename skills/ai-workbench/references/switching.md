@@ -17,7 +17,7 @@ Provider layer     identity • model • permissions • billing
 2. **Reach an idle boundary.** Let the current turn finish, save edits and capture pending work. Changing authentication while a task runs can interrupt it.
 3. **Record recovery information.** Keep the previous profile and a small handoff; hash explicitly selected files if desired. A hash is not a backup. Existing independent backups remain useful, but this kit does not create bulk copies.
 4. **Preview.** For CLI, run `launch` without `--execute`. For Desktop, inspect the connection/account UI and prepare only the intended change.
-5. **Resolve conflicts.** Review provider keys, model defaults, settings scope, managed policy, custom hooks and proxies. The launcher stops on recognised conflicts; it does not erase them.
+5. **Resolve conflicts.** Review provider keys, model defaults, settings scope, managed policy, custom hooks and proxies. The launcher stops on settings that could change the account, provider or key, and says why. It lists harmless ones, such as a saved model, under `notes`. It never edits either.
 6. **Switch in the requested surface.** Use official Desktop controls or an explicitly executed terminal wrapper. Do not claim a CLI action changed Desktop.
 7. **Verify identity and access.** Confirm account/organisation/region/resource, a harmless model response, and the billing route. Provider identity checks alone cannot prove model permissions.
 8. **Verify continuity.** Open an old session in the original folder. Check its recent history, constraints, pending work, tool identities and memory references. For a migration, reconcile the full per-session inventory.
@@ -48,11 +48,50 @@ No `--desktop`, cloud execution, fork, fallback-model, remote-control or permiss
 
 ## What the wrapper isolates—and what it does not
 
-The child receives only the selected provider routing variables. The parent shell is unchanged. Existing `CLAUDE_CONFIG_DIR` is retained to avoid silently switching session stores. Conflicting provider/model settings cause a stop.
+The child receives only the selected provider routing variables. The parent shell is unchanged. Existing `CLAUDE_CONFIG_DIR` is retained to avoid silently switching session stores, unless the profile names its own `config_dir`. The preview shows the folder in use as `claude_folder`. Settings that would replace the chosen provider, account or key cause a stop.
 
 This is **routing isolation**, not a sandbox. Filesystem access, non-routing environment variables, hooks, MCPs, managed policies and OS credential stores retain their own behaviour. Remote managed settings or custom extensions can introduce settings the scanner cannot see. Review those with your administrator. Do not use the wrapper as a security boundary.
 
-The two subscription profiles verify intent against one normal login store. They do not keep simultaneous isolated OAuth sessions. Native account sign-in remains a separate deliberate step.
+Two subscription profiles without `config_dir` check one shared login. They do not keep both accounts signed in. Native account sign-in remains a separate deliberate step.
+
+## Keep two accounts signed in, one folder each
+
+Read [what a separate folder means](providers.md) first: it starts with no history and no settings. This is for terminal Claude only.
+
+1. Keep your main account in the normal folder. Leave its profile unchanged.
+2. Create the second folder and sign in to the second account there, once. On macOS or Linux:
+
+```bash
+mkdir -p "$HOME/.claude-work"
+CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude auth login
+```
+
+On Windows, in a new PowerShell window that you close afterwards:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude-work"
+$env:CLAUDE_CONFIG_DIR = "$env:USERPROFILE\.claude-work"
+claude auth login
+```
+
+3. Add the folder to the second profile:
+
+```json
+{"kind":"subscription","email":"person@example.com","organization_id":"REPLACE_ORG","config_dir":"~/.claude-work"}
+```
+
+4. Preview it. `claude_folder` must show the second folder. Then launch as usual. The kit checks the account signed in **in that folder** before it starts anything.
+
+Do not set `CLAUDE_CONFIG_DIR` in a shell startup file for this. It would move every terminal session, not only this account's. To go back, launch the first profile again; neither folder is changed by the other.
+
+## Move one session between the terminal and Desktop
+
+With a Claude subscription, Claude Code can hand over the **same** session, not a copy:
+
+- **Terminal to Desktop:** type `/desktop` in the session. The terminal session closes and opens in the app.
+- **From inside Desktop:** close the session in the terminal, then type `/resume` in a local Desktop session and choose it.
+
+`/desktop` does not work on Bedrock, Foundry or another third-party provider. With a Console account or API key it needs a recent version and may offer a copy instead. See the [official requirements](https://code.claude.com/docs/en/desktop#coming-from-the-cli).
 
 ## Rollback
 

@@ -18,7 +18,21 @@ Use native Claude sign-in, confirm the **email and organisation**, then confirm 
 
 The example names `cloud-pro` and `cloud-ultra` are editable convenience labels. They neither establish that those products are sold nor grant an entitlement. The CLI wrapper verifies the currently logged-in `email` and `orgId` via `claude auth status --json`. If the CLI version omits these fields, it stops. Do not invent an organisation ID or bypass the check. Desktop has its own account UI and must be verified separately.
 
-Changing between these two labels does not switch accounts automatically. Finish active work, use the official sign-in flow for the required account, then verify the intended local sessions are visible. Do not copy OAuth tokens between accounts or maintain “isolated” configuration directories without analysing their session-store effects.
+Changing between these two labels does not switch accounts automatically. There are two supported ways to use both accounts in the terminal:
+
+| Way | How it works | Choose it when |
+|---|---|---|
+| **One folder, one login at a time** | Both profiles share the normal Claude folder. Finish active work, then use the official sign-in flow to change account | You switch rarely and want one session history |
+| **One folder per account** | The second profile has a `config_dir`, such as `~/.claude-work`. Each account stays signed in | You use both accounts often, or at the same time |
+
+[Anthropic's documentation](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts) recommends the second way for staying signed in to several accounts. Know what a separate folder means before you choose it:
+
+- **It has its own settings, session history and login.** Old sessions do not appear there, and `--resume` cannot find them. They are not deleted; they stay in the first folder.
+- **Your personal instructions in `~/.claude` stop loading** in Claude Code 2.1.347 and later. To keep them, add the line `@~/.claude/CLAUDE.md` to the new folder's own `CLAUDE.md`, and link its `rules` folder to `~/.claude/rules`.
+- **It does not separate two Console sign-ins that have no API key.** Claude Code stores that kind of sign-in outside the folder.
+- **It does not change Claude Desktop.** Desktop has its own account menu.
+
+The steps are in [switching](switching.md). Do not copy login tokens or session files from one folder to the other.
 
 ## Direct Anthropic API
 
@@ -38,6 +52,8 @@ Use the exact available inference profile/model ID from that account. A catalog 
 
 The wrapper sets `CLAUDE_CODE_USE_BEDROCK=1`, `AWS_PROFILE`, `AWS_REGION` and `AWS_DEFAULT_REGION` for its child only. It removes conflicting inherited provider keys. It does not grant permissions, change the default AWS profile, enable Marketplace purchases or create resources.
 
+Already used Claude's own Bedrock setup screen (`/setup-bedrock`)? It saves its choices in your Claude settings file. The launcher accepts those settings when they name the same AWS profile and region as your kit profile, and stops when they differ.
+
 ## Azure Foundry
 
 Prerequisites: the intended resource and deployment, approved subscription/tenant, an API key for that resource, and billing eligibility confirmed by the account owner. Cloud credits are not proof that a third-party model is covered.
@@ -49,5 +65,11 @@ The wrapper sets `CLAUDE_CODE_USE_FOUNDRY=1`, `ANTHROPIC_FOUNDRY_RESOURCE` and `
 ## Models are selected, not installed
 
 Keep `model` absent to use the provider/client default, or set an exact model/deployment value verified for that route. A model ID from Bedrock cannot be assumed to work on Foundry or direct API. Context windows, effort levels, caching and speed modes can differ. Do not append `[1m]` or enable a 1M UI variant unless both the current client and that deployment support it.
+
+### Pin the short names on Bedrock and Foundry
+
+Short names such as `opus`, `sonnet` and `haiku` stand for a built-in default model. On Bedrock and Foundry that default can be older than you expect, or missing from your account. The `haiku` name is also used for small background tasks. To choose exactly what each name means, add `opus_model`, `sonnet_model`, `haiku_model` or `fable_model` to the profile. Use the exact Bedrock model/inference-profile ID or Foundry deployment name. The wizard offers this too.
+
+The launcher passes pins only to the session it starts. It does not pass on pins set in your shell, and the preview tells you when it has left one out.
 
 All profiles and reports should be stored outside the shareable kit. Example profiles intentionally fail validation until filled in.
