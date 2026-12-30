@@ -43,7 +43,7 @@ The helper commands themselves do not need AI. An actual Claude/Codex conversati
 
 ## Path D — Let an AI assistant guide you
 
-Install the [portable skill](ai-skill.md), or paste this request into an assistant with access to the extracted folder:
+In Claude Code, install the [plugin](ai-skill.md) with one line. In another assistant, install the [portable skill](ai-skill.md), or paste this request into an assistant with access to the extracted folder:
 
 > Read `skills/ai-workbench/SKILL.md` from AI Workbench Kit. First identify whether I want Claude Desktop, Codex Desktop or a terminal workflow. Follow only that path. Explain unfamiliar fields before asking for values. Do not ask me to paste secrets into chat. Keep existing sessions and folders unchanged, preview changes, and distinguish completed checks from unverified access.
 

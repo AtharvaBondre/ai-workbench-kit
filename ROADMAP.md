@@ -8,7 +8,7 @@ This is a list of candidates, not a promise or a request to install more tooling
 | Windows Credential Manager key reference | Read-only lookup through the supported Windows API, tests that never touch a contributor's own stored credentials, and no fallback to another entry |
 | Windows walkthrough on a real installation | A recorded run with the native Claude CLI and the hidden key prompt on a named Windows version |
 | Two-account and Bedrock/Foundry check on real accounts | A recorded run by the account owner, with no account details in the evidence |
-| Installable plugin | The same skill, validated by the client's own plugin check, with no hooks or MCP servers |
+| Listing in Anthropic's plugin directory | The maintainer's own submission, and a passed review |
 | More usage schemas | Public or synthetic fixtures, timestamp/counter semantics and deduplication evidence |
 | Improved prompt/subagent attribution | Reliable event relationships; unknown values must remain explicit |
 | Additional credential providers | Supported public interface, identity verification and no hidden account fallback |

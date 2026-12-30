@@ -1,0 +1,16 @@
+{
+  "name": "ai-workbench-kit",
+  "owner": {
+    "name": "AtharvaBondre",
+    "url": "https://github.com/AtharvaBondre"
+  },
+  "description": "The AI Workbench Kit plugin: one skill, local scripts and guides. No hooks, MCP servers or telemetry.",
+  "plugins": [
+    {
+      "name": "ai-workbench",
+      "source": "./",
+      "description": "Set up Claude and Codex, switch Claude accounts and providers safely, keep work when moving between apps, and review local token use.",
+      "category": "productivity"
+    }
+  ]
+}

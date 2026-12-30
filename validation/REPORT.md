@@ -1,4 +1,14 @@
-# Release verification — 0.4.0, 0.3.1, 0.3.0 and 0.2.0
+# Release verification — 0.5.0, 0.4.0, 0.3.1, 0.3.0 and 0.2.0
+
+## 0.5.0 — Claude Code plugin
+
+Date: 30 December 2026.
+
+- `claude plugin validate . --profile directory --strict` passes with Claude Code 2.1.325.
+- The plugin was installed from the repository folder into an empty home folder on macOS, without signing in. Claude Code listed one skill, no hooks and no MCP servers. CI repeats this on Ubuntu.
+- New-user run-through: an AI agent with no earlier knowledge of the kit followed the public documents from the release ZIP, in an empty home folder, with a stand-in `claude` for launches. It completed all six journeys: plugin, scripts, existing settings, two accounts, old sessions, and Codex to Claude. It reported 12 problems, all since addressed. A wrong account, a missing folder and a signed-out folder all stopped. This is not the same as a person's first use.
+
+**Not verified:** using the skill from the plugin in a signed-in conversation, installing it on Windows, and a listing in Anthropic's directory.
 
 ## 0.4.0 — existing setups, separate folders, model pins
 

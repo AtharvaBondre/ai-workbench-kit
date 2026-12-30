@@ -35,7 +35,7 @@ Names such as `cloud-pro` and `cloud-ultra` are optional labels, not special aut
 | Field | Required? | Where to find the value / common mistake |
 |---|---|---|
 | `email` | Yes | Email of the intended signed-in Claude account. Confirm in the actual client |
-| `organization_id` | Yes | `orgId` from the intended account's supported `claude auth status --json` output. This is an ID, **not** the word `Personal` or a team display name |
+| `organization_id` | Yes | `orgId` from the intended account's supported `claude auth status --json` output. This is an ID, **not** the word `Personal` or a team display name; `check-config` warns when it does not look like one. For an account in a separate folder, ask in that folder: see [switching](switching.md) |
 | `model` | Optional | A model available to that subscription and client version |
 
 Use native login to select the intended account first. Check the authentication status without posting its output publicly. If the installed client omits `orgId`, the wrapper cannot verify this route; use the supported native client path and current documentation rather than inventing a value. This check does not control Desktop's separate account selection.

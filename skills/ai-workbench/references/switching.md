@@ -74,15 +74,52 @@ $env:CLAUDE_CONFIG_DIR = "$env:USERPROFILE\.claude-work"
 claude auth login
 ```
 
-3. Add the folder to the second profile:
+3. Find the second account's email and organisation ID. Ask **in the same folder**; without it, the command answers for your main account. Copy `email` and `orgId`, and do not share the output.
 
-```json
-{"kind":"subscription","email":"person@example.com","organization_id":"REPLACE_ORG","config_dir":"~/.claude-work"}
+```bash
+CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude auth status --json
 ```
 
-4. Preview it. `claude_folder` must show the second folder. Then launch as usual. The kit checks the account signed in **in that folder** before it starts anything.
+In the PowerShell window from step 2, type only `claude auth status --json`.
+
+4. Create the second profile in its own file. The wizard asks for the email, the organisation ID and the separate folder:
+
+```bash
+python3 workbench.py configure --output "$HOME/.config/ai-workbench/work.json"
+```
+
+Choose **1**, and give it a label such as `work`. If you prefer one file for both, edit it by hand so that it looks like this:
+
+```json
+{
+  "version": 1,
+  "profiles": {
+    "personal": {"kind": "subscription", "email": "me@example.com", "organization_id": "REPLACE_FIRST_ID"},
+    "work": {"kind": "subscription", "email": "me@work.example", "organization_id": "REPLACE_SECOND_ID", "config_dir": "~/.claude-work"}
+  }
+}
+```
+
+5. Preview it:
+
+```bash
+python3 workbench.py launch work \
+  --config "$HOME/.config/ai-workbench/work.json" \
+  --project "$HOME/Documents/MyCodingProject"
+```
+
+`claude_folder` must show the second folder. Then launch as usual. The kit checks the account signed in **in that folder** before it starts anything.
 
 Do not set `CLAUDE_CONFIG_DIR` in a shell startup file for this. It would move every terminal session, not only this account's. To go back, launch the first profile again; neither folder is changed by the other.
+
+## If your saved settings belong to another route
+
+A common case: you ran Claude's Bedrock or Foundry setup screen, and now a subscription or API profile stops on `env.CLAUDE_CODE_USE_BEDROCK` or `env.CLAUDE_CODE_USE_FOUNDRY`. You have two choices:
+
+- **Keep both routes.** Give the subscription or API profile its own `config_dir`, as above. Your existing settings stay as they are. The new folder starts with no history.
+- **Stop using the old route.** Save a copy of `~/.claude/settings.json`. Then remove the key named in the preview from its `env` block. Also remove a saved `model`, or any `ANTHROPIC_DEFAULT_..._MODEL` value, that names a Bedrock or Foundry model: the other route does not have it. Preview again.
+
+If the file named in the preview is in a project, or in a system folder managed by your company, ask its owner before you change it.
 
 ## Move one session between the terminal and Desktop
 

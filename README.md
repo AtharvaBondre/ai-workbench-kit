@@ -6,7 +6,7 @@
 
 **Set up Claude and Codex, switch Claude access routes, and keep local work organised—with a guide, ordinary scripts, or an AI assistant.**
 
-Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.4.0**, prepared on **30 December 2026**.
+Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.5.0**, prepared on **30 December 2026**.
 
 ## Choose how you want to use it
 
@@ -14,7 +14,7 @@ Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-ki
 |---|---|---|
 | **Documentation** | “Explain it and let me click through Desktop.” | [Choose your path](skills/ai-workbench/references/choose-path.md) → [Desktop setup](skills/ai-workbench/references/desktop.md) |
 | **Non-AI scripts** | “Give me repeatable checks that do not spend AI tokens.” | `python3 workbench.py configure` → [Complete recipes](skills/ai-workbench/references/recipes.md) |
-| **AI skill** | “Let my assistant guide or operate the setup.” | [Install and use the skill](skills/ai-workbench/references/ai-skill.md) |
+| **AI skill** | “Let my assistant guide or operate the setup.” | Install the plugin (below), or [copy the skill](skills/ai-workbench/references/ai-skill.md) |
 
 All three options follow the **same procedures and use the same code**. You can mix them. The AI option consumes your assistant's normal allowance; the scripts themselves do not call a model. An explicitly launched Claude CLI uses whichever provider you select.
 
@@ -41,6 +41,16 @@ Start at [Choose your path](skills/ai-workbench/references/choose-path.md). The 
 - Session file manifests and small handoff templates that reference original files. No bulk transcript or repository copying.
 - Local token reports, cache diagnostics, billing checks, model/effort guidance and scoped plugin decisions.
 - A portable `ai-workbench` skill covering setup, switching, continuity and usage review.
+
+## Quick start: Claude Code plugin
+
+In a Claude Code session, version 2.1.275 or later, type:
+
+```text
+/plugin install ai-workbench --marketplace AtharvaBondre/ai-workbench-kit
+```
+
+Follow any reload message, then ask in plain words, for example: "Help me keep my work and personal Claude accounts signed in." You can also type `/ai-workbench:ai-workbench`. The plugin contains one skill with its guides and scripts. It has no hooks, MCP servers or telemetry, and it changes nothing when you install it. Older versions and other ways to install are in the [skill guide](skills/ai-workbench/references/ai-skill.md).
 
 ## Quick start: no AI required
 
@@ -108,6 +118,7 @@ No automatic app upgrades, logouts, transcript edits, compaction, cleanup, VM in
 ```text
 START-HERE.html                    visual entry point
 workbench.py                       convenient command entry point
+.claude-plugin/                     plugin and marketplace files for Claude Code
 skills/ai-workbench/SKILL.md        AI entry point
 skills/ai-workbench/references/     all user guides, one canonical copy
 skills/ai-workbench/scripts/        dependency-free Python implementation

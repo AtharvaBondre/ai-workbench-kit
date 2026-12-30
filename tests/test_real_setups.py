@@ -172,6 +172,7 @@ class SeparateFolderTests(Base):
         with self.assertRaises(self.w.SafeError):self.launch(self.profile)
 
     def test_missing_folder_or_wrong_account_never_starts(self):
+        self.assertEqual([n['profile_field'] for n in self.launch(self.profile)[0]['notes']],['config_dir'])
         with self.assertRaises(self.w.SafeError) as error:self.launch(self.profile,True,self.reply())
         self.assertIn('does not exist',str(error.exception))
         self.folder.mkdir()
@@ -216,6 +217,20 @@ class SeparateFolderTests(Base):
 class HomeFolderTests(Base):
     def test_missing_home_folder_is_explained(self):
         with patch.object(self.w.Path,'home',side_effect=RuntimeError),self.assertRaises(self.w.SafeError):self.w.home_dir({})
+
+class NewUserTests(Base):
+    def test_organisation_name_is_questioned_but_a_real_id_is_not(self):
+        config=self.root/'p.json'
+        for value,warned in (('Personal',True),('00000000-0000-4000-8000-000000000000',False)):
+            config.write_text(json.dumps({'version':1,'profiles':{'work':{**WORK,'organization_id':value}}}))
+            report=self.w.check_config(config);self.assertTrue(report['valid']);self.assertEqual('warning' in report['profiles'][0],warned)
+
+    def test_wrong_file_and_profile_names_are_explained(self):
+        with self.assertRaises(self.w.SafeError) as error:self.w.read_json(self.root/'absent.json')
+        self.assertIn('absent.json',str(error.exception))
+        config=self.root/'p.json';config.write_text(json.dumps({'version':1,'profiles':{'work':WORK}}))
+        with self.assertRaises(self.w.SafeError) as error:self.w.launch(argparse.Namespace(config=str(config),profile='wrok'))
+        self.assertIn('work',str(error.exception))
 
 class RetentionTests(Base):
     def retention(self,**extra):return self.w.transcript_retention({**self.env,**extra})

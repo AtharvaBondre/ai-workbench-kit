@@ -16,7 +16,7 @@ MANIFEST='validation/FILES.sha256.json'
 ROOT_FILES={'README.md','LICENSE','AGENTS.md','CONTRIBUTING.md','SECURITY.md','SUPPORT.md',
             'CODE_OF_CONDUCT.md','CHANGELOG.md','ROADMAP.md','.gitignore','.gitattributes','.nojekyll',
             'index.html','START-HERE.html','workbench.py','build_guide.py'}
-DIRECTORIES={'.github','skills','tests','scripts','validation'}
+DIRECTORIES={'.claude-plugin','.github','skills','tests','scripts','validation'}
 EXCLUDED={'.git','__pycache__','.venv','.pytest_cache','private','reports','dist'}
 
 def release_files(root):
@@ -34,8 +34,27 @@ def relative(path,root):
     """Forward-slash relative path, identical on every operating system."""
     return path.relative_to(root).as_posix()
 
+def kit_version(root):
+    """The one source of the version number: the script itself."""
+    try:text=(root/'skills/ai-workbench/scripts/workbench.py').read_text(encoding='utf-8')
+    except OSError:return 'unknown'
+    found=re.search(r"^VERSION = '([^']+)'",text,re.M)
+    return found.group(1) if found else 'unknown'
+
+def version_findings(root):
+    """A plugin user only receives an update when plugin.json changes, so every copy of the number must agree."""
+    version=kit_version(root);findings=[]
+    try:
+        if json.loads((root/'.claude-plugin/plugin.json').read_text(encoding='utf-8')).get('version')!=version:findings.append('.claude-plugin/plugin.json')
+    except (OSError,ValueError,AttributeError):findings.append('.claude-plugin/plugin.json')
+    for name,pattern in (('README.md',r'version \*\*([0-9.]+)\*\*'),('CHANGELOG.md',r'^## ([0-9.]+) ')):
+        try:found=re.search(pattern,(root/name).read_text(encoding='utf-8'),re.M)
+        except OSError:found=None
+        if not found or found.group(1)!=version:findings.append(name)
+    return ['Version differs from the script: '+name for name in findings]
+
 def expected_manifest(root):
-    return {'release':'0.4.0','files':{relative(p,root):hashlib.sha256(p.read_bytes()).hexdigest() for p in release_files(root) if relative(p,root)!=MANIFEST}}
+    return {'release':kit_version(root),'files':{relative(p,root):hashlib.sha256(p.read_bytes()).hexdigest() for p in release_files(root) if relative(p,root)!=MANIFEST}}
 
 def update_manifest(root):
     target=root/MANIFEST;target.parent.mkdir(parents=True,exist_ok=True)
@@ -57,7 +76,7 @@ def privacy_findings(root):
     }
     findings=[]
     for path in release_files(root):
-        if relative(path,root)==MANIFEST:continue
+        if relative(path,root)==MANIFEST or path.suffix=='.png':continue
         text=path.read_text(encoding='utf-8')
         for name,regex in patterns.items():
             if re.search(regex,text):findings.append({'file':relative(path,root),'check':name})
@@ -96,13 +115,13 @@ def main():
     parser.add_argument('--package',metavar='NEW_ZIP_PATH')
     args=parser.parse_args()
     try:
-        issues=privacy_findings(ROOT)+link_findings(ROOT)
+        issues=privacy_findings(ROOT)+link_findings(ROOT)+version_findings(ROOT)
         if not guide_current(ROOT):issues.append('Generated visual guide is stale; run python3 build_guide.py.')
         if issues:print(json.dumps({'issues':issues},indent=2));return 1
         if args.update_manifest:update_manifest(ROOT)
         issues=check_manifest(ROOT)
         if issues:print(json.dumps({'issues':issues},indent=2));return 1
-        result={'release_files':len(release_files(ROOT)),'links':'passed','privacy_patterns':'passed','guide':'current','manifest':'matched'}
+        result={'release_files':len(release_files(ROOT)),'links':'passed','privacy_patterns':'passed','guide':'current','versions':'matched','manifest':'matched'}
         if args.package:result['package']=package(ROOT,args.package)
         print(json.dumps(result,indent=2));return 0
     except (OSError,ValueError) as error:

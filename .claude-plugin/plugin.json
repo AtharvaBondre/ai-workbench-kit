@@ -1,0 +1,23 @@
+{
+  "name": "ai-workbench",
+  "displayName": "AI Workbench Kit",
+  "version": "0.5.0",
+  "description": "Set up Claude and Codex, switch Claude accounts and providers safely, keep work when moving between apps, and review local token use.",
+  "author": {
+    "name": "AtharvaBondre",
+    "url": "https://github.com/AtharvaBondre"
+  },
+  "homepage": "https://atharvabondre.github.io/ai-workbench-kit/",
+  "repository": "https://github.com/AtharvaBondre/ai-workbench-kit",
+  "license": "MIT",
+  "keywords": [
+    "setup",
+    "accounts",
+    "bedrock",
+    "foundry",
+    "codex",
+    "migration",
+    "usage",
+    "windows"
+  ]
+}
