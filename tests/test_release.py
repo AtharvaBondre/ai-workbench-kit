@@ -42,7 +42,7 @@ class ReleaseTests(unittest.TestCase):
     def test_every_copy_of_the_version_must_match(self):
         self.assertEqual(self.r.version_findings(ROOT),[])
         script=self.root/'skills/ai-workbench/scripts/workbench.py';script.parent.mkdir(parents=True);script.write_text("VERSION = '9.9.9'\n")
-        (self.root/'README.md').write_text('version **9.9.9**');(self.root/'CHANGELOG.md').write_text('## 9.9.8 — date')
+        (self.root/'README.md').write_text('version **9.9.9**');(self.root/'CHANGELOG.md').write_text('## 9.9.8 — date',encoding='utf-8')
         self.assertEqual(len(self.r.version_findings(self.root)),2)
 
     def test_plugin_lists_only_the_bundled_skill(self):

@@ -50,7 +50,7 @@
     "tests/test_commands.py": "7ae44ae08d58268910c8e5e4d8a612392394b928a7f8cc2dfa27e2b97fc04864",
     "tests/test_onboarding.py": "ff3f2ba9706595de8664086566d9882ff19c63b433c6b234662a3bf5848fc2e9",
     "tests/test_real_setups.py": "a6bb33ceddc494630dd5f4ded676bbcdd61318029c8f0058e1df130af25ad57c",
-    "tests/test_release.py": "286a0d89a5e6a5c75fa634a1dcd7e002821416b00ca4250fd13fc7b2555baf25",
+    "tests/test_release.py": "8209e117a7fb6820dc5601a3e7e4c25e508016c75e58e288a3ad12975a5129e3",
     "tests/test_subscription.py": "78737a33a7a25411bdd9b18f5d45c456ca45ec3d2ada69416b49b61a7ebdab42",
     "tests/test_windows.py": "9c37c661edd0826b1290bd8ca6d601d8363cef98736d1c4d1fcf22fb38cf0f1c",
     "tests/test_workbench.py": "be45dde113665ec0664acf8d6b73a10860895a98a1fb631a2fcfde2c2f081d46",
