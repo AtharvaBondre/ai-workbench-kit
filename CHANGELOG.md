@@ -16,7 +16,7 @@
 - Company policy split into `managed-settings.d` files is now checked.
 - A `CLAUDE_CONFIG_DIR` that begins with `~` is refused. Claude Code does not expand it, so the kit was checking a different folder from the one in use.
 - Links to OpenAI and Claude pages that had moved.
-- The visual guide keeps step numbers going after a command block.
+- The visual guide keeps step numbers going after a command block, and pages with long commands no longer scroll sideways.
 
 ### Changed output
 
