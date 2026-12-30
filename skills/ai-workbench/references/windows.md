@@ -113,7 +113,13 @@ Review Codex settings without changing them:
 py workbench.py codex-review --config "$env:USERPROFILE\.codex\config.toml"
 ```
 
-Preview, then install, the optional AI skill for Claude Code:
+To use the AI skill in Claude Code, install the plugin. Type this in a Claude Code session, not in PowerShell, and choose **Install for you** if it asks:
+
+```text
+/plugin install ai-workbench --marketplace AtharvaBondre/ai-workbench-kit
+```
+
+The plugin install has not been tested on Windows yet. If it does not work, preview and then install the plain skill instead. Do not use both:
 
 ```powershell
 py workbench.py install-skill --target "$env:USERPROFILE\.claude\skills"

@@ -6,7 +6,7 @@
 
 **Set up Claude and Codex, switch Claude access routes, and keep local work organised—with a guide, ordinary scripts, or an AI assistant.**
 
-Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.5.0**, prepared on **30 December 2026**.
+Read the **[online visual guide](https://atharvabondre.github.io/ai-workbench-kit/)** or download the **[latest release](https://github.com/AtharvaBondre/ai-workbench-kit/releases/latest)**. After extracting the ZIP, open **[START-HERE.html](START-HERE.html)** for the same guide offline. It works offline, uses no external fonts or analytics, and needs no account. This is a portable starter kit, version **0.5.1**, prepared on **30 December 2026**.
 
 ## Choose how you want to use it
 
@@ -49,6 +49,8 @@ In a Claude Code session, version 2.1.275 or later, type:
 ```text
 /plugin install ai-workbench --marketplace AtharvaBondre/ai-workbench-kit
 ```
+
+If Claude Code asks where to install it, choose **Install for you** to have it in every project. The other choices turn it on in the current project only ([how to change this later](skills/ai-workbench/references/ai-skill.md)).
 
 Follow any reload message, then ask in plain words, for example: "Help me keep my work and personal Claude accounts signed in." You can also type `/ai-workbench:ai-workbench`. The plugin contains one skill with its guides and scripts. It has no hooks, MCP servers or telemetry, and it changes nothing when you install it. Older versions and other ways to install are in the [skill guide](skills/ai-workbench/references/ai-skill.md).
 

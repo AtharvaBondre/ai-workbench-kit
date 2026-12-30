@@ -41,6 +41,8 @@ The manifest inventories distributable files, excluding itself, Git metadata, by
 
 ## Publishing a release
 
+Change the version number in `skills/ai-workbench/scripts/workbench.py`, `.claude-plugin/plugin.json`, `README.md` and `CHANGELOG.md`; the release check fails if they differ. People who installed the plugin receive an update only when the number in `plugin.json` changes. Update the example in the bug report form too. If you have Claude Code, run `claude plugin validate . --profile directory --strict`; CI runs it as well.
+
 Maintainers should review the exact tracked diff, run the checks, build a clean archive with `python3 scripts/release_check.py --package /absolute/path/to/release.zip`, and test the extracted archive. Tag the reviewed commit and publish that archive with release notes explaining tested platforms and remaining limits. Never upload a whole parent workspace or app data directory.
 
 The visual guide is built from canonical Markdown and served by GitHub Pages from the repository's `main` branch. `index.html` redirects to `START-HERE.html`; `.nojekyll` keeps the static files intact. Keep generated output in sync with its sources.
