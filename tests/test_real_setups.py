@@ -175,6 +175,10 @@ class SeparateFolderTests(Base):
         plan,_,_=self.launch(BEDROCK,extra={'ANTHROPIC_DEFAULT_OPUS_MODEL':'private-opus-id'})
         self.assertEqual([n['shell_variable'] for n in plan['notes']],['ANTHROPIC_DEFAULT_OPUS_MODEL']);self.assertNotIn('private-opus-id',json.dumps(plan))
 
+class HomeFolderTests(Base):
+    def test_missing_home_folder_is_explained(self):
+        with patch.object(self.w.Path,'home',side_effect=RuntimeError),self.assertRaises(self.w.SafeError):self.w.home_dir({})
+
 class RetentionTests(Base):
     def retention(self,**extra):return self.w.transcript_retention({**self.env,**extra})
 

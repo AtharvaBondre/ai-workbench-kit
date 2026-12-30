@@ -34,7 +34,8 @@ def is_link(path):
 
 def home_dir(env):
     """Where the Claude client keeps its store: %USERPROFILE% on Windows, $HOME elsewhere."""
-    return Path(env.get('USERPROFILE' if IS_WINDOWS else 'HOME') or Path.home())
+    try: return Path(env.get('USERPROFILE' if IS_WINDOWS else 'HOME') or Path.home())
+    except RuntimeError: raise SafeError('Cannot find your home folder: '+('USERPROFILE' if IS_WINDOWS else 'HOME')+' is not set in this terminal.')
 
 def parse_time(value):
     try:
