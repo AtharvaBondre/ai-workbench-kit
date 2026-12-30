@@ -18,8 +18,8 @@ Install **only what your chosen path needs**:
 
 | Your path | Install/open | Skip unless separately needed |
 |---|---|---|
-| Claude Desktop | [Claude Desktop](https://claude.ai/download) | Python, standalone Claude CLI, AWS/Azure CLI |
-| Codex Desktop | [Codex app](https://developers.openai.com/codex/app/) | Claude profile wizard and Claude CLI |
+| Claude Desktop | [Claude Desktop](https://claude.com/download) | Python, standalone Claude CLI, AWS/Azure CLI |
+| Codex Desktop | [Codex app](https://learn.chatgpt.com/docs/app) | Claude profile wizard and Claude CLI |
 | Non-AI helper scripts | [Python 3.11+](https://www.python.org/downloads/) | No pip packages needed |
 | Claude terminal wrappers | Python plus [Claude Code CLI](https://code.claude.com/docs/en/setup) | Desktop is optional for this path |
 | Bedrock/Foundry terminal routes | Their required approved CLI/auth prerequisites | Other providers' tools |
@@ -37,7 +37,7 @@ Do not install all providers, VMs, Docker, databases, MCP servers or plugins “
 | AWS Bedrock permission | Bedrock | The selected AWS account |
 | An Azure Foundry Claude deployment | Foundry | The selected Azure resource/subscription |
 
-Two subscription accounts can be saved as named **intent profiles**, but a name does not log you in or isolate two OAuth accounts. Verify the email and organisation after every account change. See [providers](providers.md).
+Two subscription accounts can be saved as named **intent profiles**, but a name does not log you in. To keep both signed in for terminal use, give the second one its own folder. Verify the email and organisation after every account change. See [providers](providers.md).
 
 ## 4. Create one local project
 

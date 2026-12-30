@@ -11,7 +11,7 @@ This package offers four workflows using one local deterministic helper. Resolve
 |---|---|---|
 | Set up Desktop or CLI | [Getting started](references/getting-started.md), then [Desktop](references/desktop.md) for GUI users | For Desktop, inspect the app; for scripts, run `doctor`. Choose only the requested route |
 | Switch provider or account | [Switching](references/switching.md) and [Providers](references/providers.md) | Preview `launch` for CLI users; inspect the supported app connection controls for Desktop users |
-| Continue work in another app | [Continuity](references/continuity.md) | Inventory original paths with `snapshot`; draft a small `handoff` per workstream |
+| Continue work in another app | [Continuity](references/continuity.md) | For settings, offer the apps' built-in import first. Inventory original paths with `snapshot`; draft a small `handoff` per workstream |
 | Reduce cost and inspect use | [Optimisation](references/optimisation.md) | Use `usage` on explicitly selected local files; reconcile provider billing separately |
 
 For script profiles, use [configuration fields](references/configuration.md) and [complete recipes](references/recipes.md). `configure` creates one reviewed profile; `check-config` validates structure offline. Neither proves authentication. Explain required identifiers and optional defaults before asking for values. Secret entry belongs in the user-operated hidden terminal prompt (`--ask-key`) or secret store, never chat.
@@ -20,10 +20,10 @@ Command syntax and failure states: [Script reference](references/scripts.md). Pr
 
 ## Execution contract
 
-- Match the requested surface. A terminal wrapper does **not** change Desktop. Subscription labels share the normal OAuth credential store; they do not isolate two simultaneous logins.
+- Match the requested surface. A terminal wrapper does **not** change Desktop. Subscription profiles share one normal login unless a profile has its own `config_dir`. That folder starts with no history, settings or login: explain this before suggesting it, and never copy tokens or sessions into it.
 - Inspect the installed version and current official documentation before provider changes. Do not guess model IDs, prices, plan entitlements, context windows or internal database schemas.
 - Preserve existing provider profiles, original working paths, transcripts, rules and memories. Do not copy whole stores, install VMs, mutate app session databases, re-anchor missing paths, reset, compact or broadcast migration notices automatically.
-- A manifest proves recorded bytes, not preserved model state or successful resumption. Use the acceptance checks in the continuity guide before declaring completion. Report missing sources and unverified sessions explicitly.
+- A manifest proves recorded bytes, not preserved model state or successful resumption. Use the acceptance checks in the continuity guide before declaring completion. Report missing sources and unverified sessions explicitly. Before a user relies on old terminal sessions, check `terminal_session_retention` in `doctor`: they are deleted after 30 unused days by default.
 - Preview commands before applying. The user must authorise live account/provider changes; existing authorisation is sufficient. CLI execution requires idle confirmation and, for cloud providers, reviewed account guardrails. Never repair account mismatches by guessing another account.
 - Credentials stay in the user's secret store. Reports and handoffs stay local. Shared logins and disabled remote control do not establish an absolute privacy boundary; inference still reaches the selected provider.
 - Installation copies only this small self-contained package. It does not enable plugins, hooks, MCPs or alter billing. Do not install a second copy where this skill already exists.

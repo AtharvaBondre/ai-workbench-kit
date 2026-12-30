@@ -70,7 +70,7 @@ Paste your key into the hidden terminal prompt, not the command or chat. Verify 
 
 Use the same configure → check-config → preview → execute sequence. The wizard's choices are **1 Subscription**, **3 Bedrock**, and **4 Foundry**. Choose only a route you already have approval and access to.
 
-Subscription profiles use native sign-in separately and verify the intended account/organisation; they do not switch logins automatically. Bedrock/Foundry execution also requires `--reviewed-provider-policy` after you read your account guardrails. Foundry `--ask-key` works only for its `key_env` route. There is no API key prompt for subscriptions or Bedrock.
+Subscription profiles use native sign-in separately and verify the intended account/organisation; they do not switch logins automatically. To keep two accounts signed in, follow the one-folder-each steps in [switching](switching.md). Bedrock/Foundry execution also requires `--reviewed-provider-policy` after you read your account guardrails. Foundry `--ask-key` works only for its `key_env` route. There is no API key prompt for subscriptions or Bedrock.
 
 ## C. Review Codex without reconfiguring it
 

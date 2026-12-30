@@ -14,7 +14,7 @@ New to terminal setup? Follow the [complete recipes](recipes.md). Need a value e
 
 | Command | Reads | Writes / external calls |
 |---|---|---|
-| `doctor` | Executable presence, environment variable names, disk space | None; offline |
+| `doctor` | Executable presence, environment variable names, disk space, how long old terminal sessions are kept | None; offline |
 | `configure [--output FILE]` | Explained questions for one route | Preview then explicit `save`; creates a private profile, never logs in |
 | `check-config --config FILE` | Profile JSON | Offline validation only; no key lookup or provider call |
 | `init --output FILE` | Example profile template | One new 0600 file; refuses overwrite |
@@ -77,7 +77,12 @@ python3 workbench.py launch api \
   --project "$HOME/Documents/MyCodingProject"
 ```
 
-A preview does not prove authentication. It lists recognised configuration conflicts by key name, never their values. Relative `CLAUDE_CONFIG_DIR` values are rejected to avoid scanning one store and launching another. The scanner checks user, local, ancestor-project and known managed JSON settings; it cannot attest to remote policy, custom hooks or every future client schema. Review those separately.
+A preview does not prove authentication. It sorts recognised settings into two lists, by key name and never by value:
+
+- **`conflicts` stop the launch.** The setting could change the account, provider or key: another provider switched on, a different AWS profile or region, a model address in another AWS account, a saved key, a key helper, a company gateway or policy program, or a login rule for another organisation. Claude Code lets a settings file replace what a launcher sets, so the kit cannot override these.
+- **`notes` do not stop it.** The setting matches the profile, is blank, is not used by this route, only chooses a model, or changes price or behaviour but not the account. A saved `model` is used unless the profile names its own.
+
+Relative `CLAUDE_CONFIG_DIR` values, and values that begin with `~`, are rejected to avoid scanning one store and launching another. The scanner checks user, local, ancestor-project and known managed JSON settings, including split policy files in `managed-settings.d` and, for a git worktree, the main checkout's local settings; it cannot attest to remote policy, custom hooks or every future client schema. Review those separately.
 
 For an approved CLI launch add `--execute --confirm-idle`. API/Foundry profiles using `key_env` can add `--ask-key` to enter the actual key through a hidden interactive terminal prompt for that launch only. The flag does not prompt or read a key during preview and never accepts a secret as an argument. Bedrock/Foundry also require `--reviewed-provider-policy` after you have read your profile/account rules. It never changes provider account defaults. `--resume` accepts an existing verified Claude CLI session identifier. No arbitrary extra flags are forwarded. On Windows, when `claude` is a batch launcher (`claude.cmd`), the model and session values may only use letters, digits and `. _ - : / @ [ ]`.
 
@@ -103,4 +108,4 @@ Roots that are symlinks or missing are rejected. Nested symlinks are excluded; t
 python3 workbench.py codex-review --config "$HOME/.codex/config.toml"
 ```
 
-This prints selected model/provider/effort/tier fields and profile names, not secrets. Those labels can still be private. Use the correct file if `CODEX_HOME` differs. It does not rewrite provider configuration or prove the effective Desktop selection.
+This prints selected model/provider/effort/tier fields and profile names, not secrets. Those labels can still be private. Newer Codex versions keep each profile in its own `~/.codex/NAME.config.toml` file; those are not listed, so pass such a file to `--config` to review it. Use the correct file if `CODEX_HOME` differs. It does not rewrite provider configuration or prove the effective Desktop selection.

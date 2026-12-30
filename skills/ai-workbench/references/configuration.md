@@ -23,11 +23,12 @@ Account identifiers and paths can still be private. A preview contains your nons
 | Profile name, e.g. `api` or `personal` | Yes | Your own lowercase label: letters, numbers and hyphens, at most 48 characters. It is not a model or login |
 | `kind` | Yes | Exactly `subscription`, `api`, `bedrock` or `foundry` |
 | `model` | Optional | Exact currently available model/inference-profile/deployment ID for this route. Omit to use the client/provider default; that default is not necessarily cheapest |
+| `config_dir` | Optional | A separate Claude folder for this profile, such as `~/.claude-work`. Use a full path or start with `~/`. It has its own login, settings and history; read [providers](providers.md) first. Leave it out for the normal folder, in a terminal where `CLAUDE_CONFIG_DIR` is not set |
 | `--config` | For checking/launching | Path to the file you created. The wizard defaults to `~/.config/ai-workbench/profiles.json`; on Windows that is `%USERPROFILE%\.config\ai-workbench\profiles.json` |
 | `--project` | For launch/handoff | Existing original project directory. Not a copied repository or a transcript folder |
 | `--resume` | Optional | Verified existing Claude CLI session identifier; a Codex ID is not interchangeable |
 
-Names such as `cloud-pro` and `cloud-ultra` are optional labels, not special authentication methods or plan guarantees. One normal subscription OAuth store remains in use. Use separate profile files with explicit `--config` paths if that is easier; the wizard never overwrites or automatically merges an existing file.
+Names such as `cloud-pro` and `cloud-ultra` are optional labels, not special authentication methods or plan guarantees. Profiles without `config_dir` share one normal login. Use separate profile files with explicit `--config` paths if that is easier; the wizard never overwrites or automatically merges an existing file.
 
 ## Subscription account
 
@@ -59,6 +60,7 @@ Choose exactly one credential-reference method. API credits and limits belong to
 | `account_id` | Yes | Expected 12-digit AWS account, from your account guardrails |
 | `principal_arn` | Yes | Expected exact IAM/STS principal ARN, from the approved identity record. An assumed-role session ARN can change |
 | `model` | Optional, often useful | Available Bedrock model or inference-profile ID, not a direct API alias assumed to work everywhere |
+| `opus_model`, `sonnet_model`, `haiku_model`, `fable_model` | Optional | Exact model/inference-profile ID that each short name should mean. See [providers](providers.md) |
 
 Before any AWS command, read your organisation's profile guardrails and verify the intended scope, account and region. The wrapper uses explicit profile/region for STS and stops on a mismatch. It does not create a profile, log in, buy access, change defaults or grant permissions. If your organisation requires a different identity pattern, ask its owner; do not weaken the check or try unrelated profiles.
 
@@ -72,6 +74,7 @@ Before any AWS command, read your organisation's profile guardrails and verify t
 | `azure_account` | Yes | Expected user/account name in Azure CLI's approved account details |
 | `key_env` or Keychain pair | Yes, choose one method | Reference to the **resource's** API key, using the same rules as the API route |
 | `model` | Optional, normally set | Exact **deployment name** within that resource |
+| `opus_model`, `sonnet_model`, `haiku_model`, `fable_model` | Optional | Exact deployment name that each short name should mean. See [providers](providers.md) |
 
 The helper supports the resource API-key route. It compares Azure CLI's current identity with these expected values without changing defaults. A correct management-plane identity does not prove the key/resource/deployment pairing; that needs an authorised live test. Entra-only routes follow the official manual procedure in this release.
 

@@ -1,4 +1,15 @@
-# Release verification — 0.3.1, 0.3.0 and 0.2.0
+# Release verification — 0.4.0, 0.3.1, 0.3.0 and 0.2.0
+
+## 0.4.0 — existing setups, separate folders, model pins
+
+Date: 30 December 2026. No test suite was run on a local computer; use the CI results for the commit as the evidence that the tests pass.
+
+- Before the change, version 0.3.1 was run offline with made-up settings. It refused a saved `model`, and refused the settings that the Bedrock setup screen writes for the same account. After the change, the same made-up settings pass, and a subscription profile still stops on them.
+- Synthetic tests in `tests/test_real_setups.py` cover each accepted and refused setting, the separate folder, model pins and the retention report. They check that no setting's value is printed.
+- A separate AI-assisted code review found eight problems before release. Two were stops from 0.3.1 that the first draft had weakened: a Bedrock model address in another AWS account, and `CLAUDE_CONFIG_DIR` in a settings file. All eight were fixed, with tests for the seven code problems.
+- The rule that a settings file replaces a launcher's variables, the separate-folder behaviour, the 30-day deletion, and the import and handoff commands come from the official pages listed in the sources guide, read on 30 December 2026.
+
+**Not verified:** two real accounts signed in at once, a real Bedrock or Foundry session with pins, a real import, a real `/desktop` handoff, and an actual deletion after 30 days.
 
 ## 0.3.1 — subscription sign-in check
 

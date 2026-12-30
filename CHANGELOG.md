@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0 — 2026-12-30
+
+### Works with the setup you already have
+
+- **Fewer false stops.** `launch` used to refuse any saved `model`, and any settings written by Claude's own Bedrock setup screen, even for the same account. It now compares each setting with the profile. Matching or harmless settings are listed under `notes`. A setting that could change the account, provider or key still stops the launch, with a reason.
+- **Two accounts signed in at once.** A profile can have a `config_dir`, its own Claude folder with its own login, settings and history. The account check runs in that folder. The guides explain what a separate folder does not share.
+- **Model pins for Bedrock and Foundry.** `opus_model`, `sonnet_model`, `haiku_model` and `fable_model` set exactly what each short name means. Pins set in the shell were dropped silently; the preview now says so.
+- **Deleted sessions.** Claude Code deletes terminal sessions unused for 30 days by default. `doctor` shows your period, and the continuity guide shows how to change it.
+- **Import and handoff.** The guides cover the built-in import in both directions, and moving one session between the terminal and Desktop.
+
+### Fixed
+
+- `CLAUDE_CODE_USE_POWERSHELL_TOOL` was mistaken for a provider switch. It stopped a launch, and was removed from the session.
+- A company gateway, a policy program and `modelOverrides` are now checked. So are the main checkout's local settings when you work in a git worktree.
+- Company policy split into `managed-settings.d` files is now checked.
+- A `CLAUDE_CONFIG_DIR` that begins with `~` is refused. Claude Code does not expand it, so the kit was checking a different folder from the one in use.
+- Links to OpenAI and Claude pages that had moved.
+- The visual guide keeps step numbers going after a command block, and pages with long commands no longer scroll sideways.
+
+### Changed output
+
+In the `launch` preview, each entry in `conflicts` has a `reason`, and `claude_folder` and `notes` are new. Existing profile files work unchanged.
+
 ## 0.3.1 — 2026-12-26
 
 ### Clearer and stricter subscription check

@@ -24,7 +24,7 @@ Chat may remain visible because Desktop includes more than Code. Its presence do
 
 ## Switch the actual Desktop connection
 
-**Subscription → subscription:** after tasks are idle, use the native account switch/sign-in flow. Choose the intended email and organisation. Verify billing and plan access. Recheck local Code history in the new namespace. Sign-in in Safari does not by itself prove Desktop changed accounts.
+**Subscription → subscription:** after tasks are idle, use the native account switch/sign-in flow. Choose the intended email and organisation. Verify billing and plan access. Recheck local Code history after the switch. A `config_dir` in a kit profile affects only the terminal, not Desktop. Sign-in in Safari does not by itself prove Desktop changed accounts.
 
 **Third-party provider → subscription:** save the current third-party configuration using the app's supported profile/export feature, if present. Switch out of third-party mode using its supported control, then complete native sign-in. Exports may contain secrets; keep them private and inspect before sharing.
 
@@ -41,6 +41,10 @@ When a supported third-party configuration page exists:
 
 Do not route subscription OAuth through a custom API gateway. Do not let one provider's model aliases leak into another profile.
 
+## Continue a terminal session here
+
+Close the session in the terminal, type `/resume` in a local Desktop session, and choose it. It is the same session, not a copy. From the terminal, `/desktop` does the same with a Claude subscription. Requirements are in [switching](switching.md).
+
 ## Model picker: reduce confusion without losing capability
 
 - Choose the current general coding model for new work; raise capability/effort deliberately.
@@ -52,7 +56,7 @@ Do not route subscription OAuth through a custom API gateway. Do not let one pro
 
 ## Codex Desktop
 
-Install/sign in through [OpenAI's guide](https://developers.openai.com/codex/app/). Select the original project folder and verify the account/provider shown by the app. Set an economical available model and medium effort for **new routine work**. Use a higher effort for tasks that need it, and verify the price of any premium speed tier.
+Install/sign in through [OpenAI's guide](https://learn.chatgpt.com/docs/app). Select the original project folder and verify the account/provider shown by the app. Set an economical available model and medium effort for **new routine work**. Use a higher effort for tasks that need it, and verify the price of any premium speed tier.
 
 `codex-review` reads selected TOML fields; it does not prove Desktop's effective settings. Do not overwrite an existing provider definition or log out to save tokens. Match the app's actual model and usage UI with its billing source.
 

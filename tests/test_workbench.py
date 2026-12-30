@@ -84,7 +84,7 @@ class WorkbenchTests(unittest.TestCase):
     def test_settings_conflict_is_reported_without_values(self):
         cfg = self.root/'settings.json'
         cfg.write_text(json.dumps({'env':{'ANTHROPIC_BASE_URL':'https://private.example','CLAUDE_CODE_USE_BEDROCK':'1'},'apiKeyHelper':'secret-command'}))
-        found = self.w.settings_conflicts([cfg])
+        found,_ = self.w.review_settings([cfg],{'kind':'api','key_env':'EXAMPLE_KEY'},{'HOME':str(self.root),'USERPROFILE':str(self.root)})
         self.assertEqual(len(found),3)
         self.assertNotIn('secret-command',json.dumps(found))
         self.assertNotIn('private.example',json.dumps(found))

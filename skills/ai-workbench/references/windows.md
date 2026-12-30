@@ -125,7 +125,7 @@ Each command behaves as described in the [script reference](scripts.md) and the 
 ## What the kit does differently on Windows
 
 - **Finding programs.** The kit looks up `claude`, `aws` and `az` on your PATH and starts the file it finds. Some installers provide a batch launcher (`claude.cmd`, `az.cmd`). The kit passes a batch launcher only plain values: letters, digits and `. _ - : / @ [ ]`. If a model name or session name contains anything else, the kit stops with a message and starts nothing. The native Claude installer provides `claude.exe`, which has no such limit.
-- **Settings it checks before a launch.** `%USERPROFILE%\.claude`, the `.claude` folders in your project and its parent folders, and `C:\Program Files\ClaudeCode\managed-settings.json`. It cannot see policy that your organisation delivers another way, such as through device management.
+- **Settings it checks before a launch.** `%USERPROFILE%\.claude`, the `.claude` folders in your project and its parent folders, and `C:\Program Files\ClaudeCode\managed-settings.json` with its `managed-settings.d` folder. A profile's own `config_dir` is checked in place of `%USERPROFILE%\.claude`. It cannot see policy that your organisation delivers another way, such as through device management.
 - **Links.** Symbolic links and directory junctions are never followed. A link given as a source is refused.
 - **File privacy.** Windows has no `chmod`. Files the kit writes take the permissions of their folder, so keep profiles and reports inside your user folder.
 - **Text files.** A profile saved as UTF-8 is accepted, with or without a byte-order mark. A file created with `>` in Windows PowerShell 5.1 is saved in a different encoding and is rejected; save it again as UTF-8.
