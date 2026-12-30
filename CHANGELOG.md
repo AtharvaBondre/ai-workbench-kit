@@ -6,6 +6,8 @@
 
 - One line in Claude Code installs the skill with its guides and scripts: `/plugin install ai-workbench --marketplace AtharvaBondre/ai-workbench-kit`. It contains one skill and no hooks, MCP servers or telemetry. The ZIP, the scripts and the plain skill work as before.
 - CI now runs Claude Code's own plugin validator, then installs the plugin into an empty home folder.
+- A full new-user run-through led to clearer steps: finding the second account's organisation ID, creating the second profile, leaving a saved Bedrock or Foundry setup, and finding Codex conversation files.
+- `check-config` and the wizard warn when an organisation ID looks like a name. A preview says when a separate folder does not exist yet. A wrong file or profile name is named in the message. `compare --output` prints its counts.
 - The release check fails if the version number differs between the script, the plugin, the README and this file.
 
 ## 0.4.0 — 2026-12-30

@@ -24,8 +24,8 @@ You can also run these in a normal terminal as `claude plugin marketplace add ..
 - **What you get:** one skill with its guides and scripts. No hooks, MCP servers, background programs or telemetry. The guides need nothing else; the scripts need Python 3.11 or later.
 - **Its name:** `/ai-workbench:ai-workbench`. Claude can also use it when you describe the task in plain words.
 - **What it costs:** its short description is added to every session, about 55 tokens by Claude Code's own estimate. The full instructions load only when the skill is used.
-- **Updates:** `/plugin marketplace update ai-workbench-kit`, then update the plugin from the `/plugin` screen.
-- **Remove it:** `/plugin uninstall ai-workbench@ai-workbench-kit`. Your profiles and reports are stored elsewhere and stay.
+- **Updates:** `/plugin marketplace update ai-workbench-kit`, then choose **Update now** on the plugin in the `/plugin` screen. In a normal terminal: `claude plugin marketplace update ai-workbench-kit`, then `claude plugin update ai-workbench@ai-workbench-kit`.
+- **Remove it:** `/plugin uninstall ai-workbench@ai-workbench-kit`, then `/plugin marketplace remove ai-workbench-kit` to forget the source as well. Your profiles and reports are stored elsewhere and stay.
 - **A separate Claude folder** ([config_dir](switching.md)) has its own plugins. Install it there too if you want it for that account.
 
 Already copied the skill with `install-skill`? Remove that copy yourself first, so that Claude does not list the same skill twice.

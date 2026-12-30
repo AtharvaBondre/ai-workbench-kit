@@ -61,7 +61,8 @@ def read_json(path):
     try:
         # utf-8-sig also accepts the byte-order mark that Windows editors add.
         with open(Path(path).expanduser(), encoding='utf-8-sig') as f: return json.load(f)
-    except (ValueError, OSError): raise SafeError('Cannot read a required JSON file; check its path and syntax, and that it is saved as UTF-8.')
+    except FileNotFoundError: raise SafeError('File not found: '+Path(path).name+'. Check the path you gave.')
+    except (ValueError, OSError): raise SafeError('Cannot read '+Path(path).name+' as a JSON file; check its path and syntax, and that it is saved as UTF-8.')
 
 COMMON = {'kind','model','config_dir'}
 # Cloud routes only: the exact model each short name (opus, sonnet...) means in that account.
@@ -120,6 +121,12 @@ def validate_profile(p):
     if kind=='foundry' and not re.fullmatch(r'[a-zA-Z0-9-]+',p['resource']): raise SafeError('Foundry resource must be a resource name, not a URL.')
     return p
 
+def organization_warning(p):
+    """An organisation ID is normally a UUID; a name such as "Personal" passes the format but fails at launch."""
+    if p.get('kind')=='subscription' and not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}',p['organization_id']):
+        return 'organization_id does not look like an ID. Use the orgId value from "claude auth status --json", not the organisation name.'
+    return None
+
 def check_config(path):
     """Validate structure only; no secret lookup, app launch or provider call."""
     result={'valid':False,'profiles':[],'errors':[],'authentication':'not checked',
@@ -133,7 +140,8 @@ def check_config(path):
                 result['errors'].append('Profile names must be short lowercase labels using letters, numbers and hyphens.');continue
             try:
                 validate_profile(profile)
-                result['profiles'].append({'name':name,'kind':profile['kind'],'structure':'valid'})
+                warning=organization_warning(profile)
+                result['profiles'].append({'name':name,'kind':profile['kind'],'structure':'valid',**({'warning':warning} if warning else {})})
             except SafeError as error:
                 result['profiles'].append({'name':name,'structure':'invalid','error':str(error)})
                 result['errors'].append('Invalid profile: '+name)
@@ -198,6 +206,7 @@ def configure(args):
         if folder:p['config_dir']=folder
     validate_profile(p)
     payload={'version':1,'profiles':{name:p}}
+    if organization_warning(p):print('Check this: '+organization_warning(p))
     print('Review this private configuration (references only):')
     print(json.dumps(payload,indent=2));print('New file: '+str(output))
     if ask('Type save to create this file, or cancel to stop','cancel').lower()!='save':
@@ -427,23 +436,25 @@ def prompt_key():
 
 def launch(args):
     config=read_json(args.config)
-    if not isinstance(config,dict) or not isinstance(config.get('profiles'),dict) or config.get('version')!=1 or args.profile not in config.get('profiles',{}): raise SafeError('Unknown profile or config version.')
+    if not isinstance(config,dict) or not isinstance(config.get('profiles'),dict) or config.get('version')!=1: raise SafeError('The profile file must have version 1 and a profiles object. Run check-config for details.')
+    if args.profile not in config['profiles']: raise SafeError('No profile has that name in this file. Names in it: '+(', '.join(n for n in config['profiles'] if re.fullmatch(r'[a-z0-9][a-z0-9-]{0,47}',n) and not looks_like_secret(n)) or 'none')+'.')
     p=validate_profile(config['profiles'][args.profile])
     if getattr(args,'ask_key',False) and (p['kind'] not in ('api','foundry') or 'key_env' not in p):raise SafeError('--ask-key is only for API/Foundry profiles using a key_env reference.')
     project=Path(args.project).expanduser().resolve()
-    if not project.is_dir(): raise SafeError('Original project directory is missing. Restore or locate it; do not silently re-anchor.')
+    if not project.is_dir(): raise SafeError('The --project folder does not exist. Check the path. If the original folder was moved or deleted, find or restore it first; do not use a different folder in its place.')
     env=child_environment(os.environ,p)
     conflicts,notes=review_settings(settings_paths(project,env),p,env)
     folder=config_folder(p,os.environ)
     notes+=[{'shell_variable':name,'note':'not passed on; to keep this model choice, put it in the profile as '+field}
             for field,name in PINS.items() if field in FIELDS[p['kind']] and os.environ.get(name) and name not in env]
+    if folder and not folder.is_dir(): notes.append({'profile_field':'config_dir','note':'this folder does not exist yet; create it and sign in there before launching'})
     if not folder and env.get('CLAUDE_CONFIG_DIR'): notes.append({'shell_variable':'CLAUDE_CONFIG_DIR','note':'set in this terminal, so that folder is used instead of the normal one'})
     command=['claude']
     if p.get('model'): command+=['--model',p['model']]
     if args.resume: command+=['--resume',args.resume]
     plan={'mode':'execute' if args.execute else 'preview','profile':args.profile,'kind':p['kind'],'project':str(project),
           'command':command,'credential_source':'reference only' if p['kind'] in ('api','foundry') else 'provider login',
-          'claude_folder':env.get('CLAUDE_CONFIG_DIR') or 'normal','conflicts':conflicts,'notes':notes,'desktop':'unchanged: use the Desktop guide','identity':'pending until --execute',
+          'claude_folder':env.get('CLAUDE_CONFIG_DIR') or 'normal','conflicts':conflicts,'notes':notes,'desktop':'unchanged: use the Desktop guide','identity':'checked next, before Claude starts' if args.execute else 'not checked in a preview',
           'history':'separate folder: sessions from other Claude folders do not appear here' if folder else 'same config directory; no migration or session copy','environment':'routing variables replaced only in child; inherited non-routing tools/hooks retain their existing configuration'}
     print(json.dumps(plan,indent=2))
     if conflicts: raise SafeError('Conflicting settings require review before launching: each key listed under conflicts could change the account, provider or key. No settings were changed.')
@@ -621,6 +632,7 @@ def transcript_retention(env):
     days=data.get('cleanupPeriodDays') if isinstance(data,dict) else None
     if days is None: return report
     if type(days) is not int or days<1: return {**report,'days':None,'source':'cleanupPeriodDays is not a whole number of 1 or more'}
+    if days>30: report['notice']='Claude Code deletes terminal sessions unused for longer than this, without a message.'
     return {**report,'days':days,'source':'user settings file'}
 
 def doctor():
@@ -691,7 +703,7 @@ def main():
         elif args.command=='snapshot': private_json(args.output,snapshot(args.paths)); print('Created reference manifest; no source files copied.')
         elif args.command=='compare':
             report=compare_snapshot(read_json(args.manifest))
-            if args.output: private_json(args.output,report)
+            if args.output: private_json(args.output,report); print('Saved the comparison. '+', '.join(f'{k}: {v}' for k,v in report['counts'].items())+'.')
             else: print(json.dumps(report,indent=2))
             if report['counts']['changed'] or report['counts']['missing']: return 3
         elif args.command=='handoff': handoff(args)

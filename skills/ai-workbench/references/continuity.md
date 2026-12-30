@@ -35,7 +35,7 @@ Run `doctor` to see your period. To keep sessions longer, add this to the settin
 {"cleanupPeriodDays": 3650}
 ```
 
-The number is days, and the smallest allowed is 1. Do not use 0. A longer period uses more disk space and keeps private conversations on your computer for longer. Each separate `config_dir` folder needs its own setting. Change this **before** you rely on old sessions: a deleted session cannot be recovered by this kit. Source: [Claude Code settings](https://code.claude.com/docs/en/settings-reference#cleanupperioddays).
+The number is days, and the smallest allowed is 1. Do not use 0. A longer period uses more disk space and keeps private conversations on your computer for longer. Each separate `config_dir` folder needs its own setting. To check one, run `CLAUDE_CONFIG_DIR="$HOME/.claude-work" python3 workbench.py doctor`. Change this **before** you rely on old sessions: a deleted session cannot be recovered by this kit. Source: [Claude Code settings](https://code.claude.com/docs/en/settings-reference#cleanupperioddays).
 
 ## What stays in place
 
@@ -89,7 +89,14 @@ python3 workbench.py snapshot \
   --output "$HOME/Documents/My-AI-Continuity/Verification/before.json"
 ```
 
-Use a real existing source path. For session preservation, explicitly select the relevant original transcript files too; default locations and formats depend on the client. This script does not automatically discover all app histories.
+Use a real existing source path; `handoff.md` here stands for any notes you already keep. For session preservation, explicitly select the original conversation files too. They are usually here:
+
+| App | Usual place for conversation files |
+|---|---|
+| Codex | `~/.codex/sessions/YEAR/MONTH/DAY/rollout-....jsonl`; archived ones in `~/.codex/archived_sessions/` |
+| Claude Code | `~/.claude/projects/PROJECT/SESSION-ID.jsonl`, or the same place inside your `config_dir` |
+
+On Windows, `~` is your user folder. If you set `CODEX_HOME`, look there instead. Newer versions can store files differently, or compress them. To find the right one, sort by date and match the day you worked. Then use that path in `snapshot` and as a second path after `--sources` below. This script does not discover histories for you.
 
 ```bash
 python3 workbench.py handoff \
