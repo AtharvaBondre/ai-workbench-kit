@@ -21,6 +21,30 @@ That one line needs Claude Code 2.1.275 or later. On an older version, use two l
 
 You can also run these in a normal terminal as `claude plugin marketplace add ...` and `claude plugin install ...`.
 
+### Choose where it works
+
+Before version 2.1.339, Claude Code asks where to install the plugin. Later versions install it for every project when you use the lines above.
+
+| Choice | Where the plugin works |
+|---|---|
+| **Install for you** (user scope) | Every project on this computer. Choose this if you are not sure |
+| **Install for all collaborators on this repository** (project scope) | The current project only. It adds an entry to the project's `.claude/settings.json`, which you may share with others |
+| **Install for you, in this repo only** (local scope) | The current project only, for you |
+
+**Works in one project but missing in others?** Run this in a normal terminal. Then restart Claude Code, or type `/reload-plugins` in an open session:
+
+```bash
+claude plugin install ai-workbench@ai-workbench-kit --scope user
+```
+
+`claude plugin list` may then show it twice. To keep only the new one, run this from the project folder where you first installed it. Use `local` in place of `project` if that was your choice:
+
+```bash
+claude plugin uninstall ai-workbench@ai-workbench-kit --scope project
+```
+
+### What to expect
+
 - **What you get:** one skill with its guides and scripts. No hooks, MCP servers, background programs or telemetry. The guides need nothing else; the scripts need Python 3.11 or later.
 - **Its name:** `/ai-workbench:ai-workbench`. Claude can also use it when you describe the task in plain words.
 - **What it costs:** its short description is added to every session, about 55 tokens by Claude Code's own estimate. The full instructions load only when the skill is used.

@@ -20,7 +20,7 @@ import shlex
 import subprocess
 import sys
 
-VERSION = '0.5.0'
+VERSION = '0.5.1'
 SKILL = Path(__file__).resolve().parents[1]
 IS_WINDOWS = os.name == 'nt'
 class SafeError(Exception): pass

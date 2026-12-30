@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-12-30
+
+- The README and skill guide now explain where the plugin works. On versions of Claude Code that ask, choose **Install for you** to have it in every project. The skill guide also shows how to fix an install that works in one project only. The scripts and skill work as before.
+
 ## 0.5.0 — 2026-12-30
 
 ### Install it as a Claude Code plugin

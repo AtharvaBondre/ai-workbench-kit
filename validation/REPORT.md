@@ -1,4 +1,13 @@
-# Release verification — 0.5.0, 0.4.0, 0.3.1, 0.3.0 and 0.2.0
+# Release verification — 0.5.1, 0.5.0, 0.4.0, 0.3.1, 0.3.0 and 0.2.0
+
+## 0.5.1 — Where the plugin works
+
+Date: 30 December 2026.
+
+- The 0.5.0 plugin was installed from GitHub in a signed-in Claude Code 2.1.325 session on macOS. The skill ran a read-only setup check in a live conversation and changed nothing. The install was for one project, so the plugin was off in other folders. The documented command turned it on everywhere.
+- The commands to change and remove the scope were run in an empty home folder.
+
+**Not verified:** switching accounts or moving work from the plugin in a live conversation, and installing it on Windows.
 
 ## 0.5.0 — Claude Code plugin
 

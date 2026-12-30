@@ -1,7 +1,7 @@
 {
   "name": "ai-workbench",
   "displayName": "AI Workbench Kit",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Set up Claude and Codex, switch Claude accounts and providers safely, keep work when moving between apps, and review local token use.",
   "author": {
     "name": "AtharvaBondre",
